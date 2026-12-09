@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "line-arrangement-shortestpath"
+version = "0.1.0"
+description = "Research prototype and verification of a proposed hull sparsifier for line-arrangement shortest paths"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2"]
+
+[project.urls]
+Repository = "https://github.com/alikhtarov/shortestpath"
+
+[project.scripts]
+shortestpath = "shortestpath.sparse:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,335 @@
+Literature audit: exact Euclidean shortest paths on a union of infinite lines
+Audit date: 2026-10-09
+
+Scope and conclusion
+
+The target problem is a single pair of terminals on the union of N infinite
+Euclidean lines, with ordinary Euclidean length charged for travel along lines.
+It is not a minimum-link problem, a shortest path in the dual graph of cells,
+a path among polygonal obstacles, or a graph with arbitrary line-dependent
+travel speeds.
+
+I did not identify an earlier equivalent of the proposed theorem that only
+cross-line intersections corresponding to edges of the three-dimensional
+unit-normal convex hull, together with the nonseparating-line boundary, suffice
+for an exact shortest path. That is a bounded search finding, not a novelty
+certificate. I could verify historical general-case quadratic bounds and several
+exact simplifications and special cases. I could not verify that the unrestricted
+problem remains open as of October 2026: a directly relevant 2020 thesis was
+identified but its full text was inaccessible through the ordinary public routes
+checked. The original 1997 open-problem page is demonstrably stale on a solved
+special case.
+
+The potentially new part to assess is therefore the exact preservation theorem
+for the chosen hull edges, including its degeneracy and terminal conditions.
+The exterior-cell restriction, exact deletion of some interior pieces, sparse
+approximation graphs, the normal-coordinate cylinder, and convex-hull/weighted
+Voronoi duality all have established antecedents.
+
+Readable original work directly concerning the problem
+
+1. T. Kavitha and Kasturi Varadarajan, "On Shortest Paths in Line Arrangements,"
+   CCCG 2003, pp. 170-173.
+   https://www.cccg.ca/proceedings/2003/17.pdf
+   Primary full text, four pages, read through the official proceedings.
+
+   Theorem 1.1 proves that the specified opposite-corner route in a grid formed
+   by two pencils is one of its two boundary routes, yielding linear time.
+   Section 1.2 also describes an exact general-arrangement simplification:
+   cross lines strictly separate s,t; P is the exterior-line cell containing st.
+   If three cross lines have all three pairwise intersections in P, one can be
+   discarded without changing the optimum. Repeated application is claimed to
+   produce, in O(N log N), cross lines partitionable into two sets having no
+   within-set crossings in P. The general-arrangement argument is omitted.
+   The authors expressly say this does not establish a general-case speedup.
+   Section 1 states O(N^2) as the then-best general bound. No normal lift,
+   convex-hull-edge sparsifier, or unrestricted O(N log N) theorem appears.
+
+2. David Hart, "Shortest Paths in Two Intersecting Pencils of Lines,"
+   CCCG 2003, pp. 166-169.
+   https://www.cccg.ca/proceedings/2003/48.pdf
+   Primary full text, four pages, official proceedings.
+
+   Independently proves the linear-time two-pencil result. Theorem 1 and Lemma 4
+   establish boundary-only travel and a single turn for the stated opposite
+   corners. Section 5 claims an extension to arbitrary intersections of two
+   pencils, omitting details. Its general-arrangement simplifications expressly
+   do not improve asymptotic time. This is a special-case exact result, not a
+   solution for arbitrary line arrangements. Its introduction records the
+   historical general O(N^2) bound, credits a linear-space improvement to Chen
+   et al., and identifies Davis's 1948 short-cut paper as an early structural
+   antecedent. Those last attributions are leads, not direct verification of
+   the cited originals' technical results.
+
+3. David Eppstein and David W. Hart, "Shortest Paths in an Arrangement with
+   k Line Orientations," SODA 1999, pp. 310-316.
+   Publisher URL: https://dl.acm.org/doi/pdf/10.5555/314500.314580
+   Author's result summary: https://ics.uci.edu/~eppstein/pubs/geom-path.html
+   Public text of the original paper:
+   https://www.scribd.com/document/859165279/eppstein1999korientations
+
+   The publisher fetch returned 403. The original paper's seven-page text is
+   publicly readable on Scribd; I used that text, not the platform's AI-written
+   description. It has OCR and two-column ordering errors.
+   Theorem 2.1 gives exact O(N+k^2) time and space, retaining at most four lines
+   per orientation. Footnote 3 assumes orientation classes are supplied;
+   otherwise grouping adds O(N log k). Lemma 3.1 restricts the path to the
+   intersection of exterior halfplanes. Lemma 6.1 is the Sandwich Lemma: certain
+   interior portions between parallel or better-slope interior lines can be
+   avoided by an optimum. Figure 1 rejects several stronger simplifications:
+   multiple interior portions can be needed, and parallel lines can be traveled
+   in opposite directions. Interior-path angles satisfy a unimodality property
+   under the paper's tie convention. None of these results makes k=N subquadratic.
+
+4. David Hart, "Approximating the Shortest Path in Line Arrangements,"
+   CCCG 2001, pp. 105-108.
+   Official index: https://www.cccg.ca/proceedings/2001/
+   Original: https://www.cccg.ca/proceedings/2001/dhart-59460.ps.gz
+   Original downloaded normally, decompressed, converted with Ghostscript,
+   and read locally. Local text: research/literature_sources/hart2001.txt.
+   The web renderer cannot decode its compressed PostScript.
+
+   The main result is a (1+epsilon) approximation with running time
+   O(N log N + min{N,epsilon^-2} epsilon^-1 log(epsilon^-1)).
+   Its initial exact-preserving step removes interior segment pieces in
+   O(N log N), using the Sandwich Theorem. At most two portions per original
+   interior segment survive; remaining interior crossings form quadrilateral
+   grids clipped by a convex boundary. The paper says this alone can still
+   require quadratic computation. Later angular selection and restriction of
+   turns in extreme regions are justified by approximation error analysis,
+   not by exact preservation. Nearly parallel lines are highlighted as the
+   difficult case. The official proceedings and original establish 2001;
+   Kavitha-Varadarajan's reference lists this as 2002, apparently a bibliographic
+   error. Hart's later 2003 summary also displays a different log factor inside
+   the minimum; use the original 2001 formula when citing this result.
+
+5. Prosenjit Bose, William Evans, David Kirkpatrick, Michael McAllister,
+   and Jack Snoeyink, "Approximating shortest paths in arrangements of lines,"
+   CCCG 1996, pp. 143-148.
+   https://www.cccg.ca/proceedings/1996/cccg1996_0025.pdf
+   Official six-page scanned original. Pages 1-5 read by local OCR; page 6 failed
+   local image decoding. The introduction and algorithm on pages 143-144 were
+   readable, as were Lemma 1 and Corollary 2 on page 145.
+
+   This is an unrestricted factor-2 approximation in O(N log N) time and O(N)
+   space. It already runs Dijkstra on a sparse O(N)-vertex graph, retaining the
+   exterior-cell boundary, the cross-lines' contacts with it, and one special
+   cross-line intersection. Lemma 1 gives contiguous intersection of a shortest
+   path with any available line; Corollary 2 confines it to the exterior cell.
+   The author count in the proceedings index is incomplete; the paper itself
+   identifies all five authors. This is a particularly close methodological
+   precedent for a sparse turn graph, but its guarantee is approximate.
+
+6. David Eppstein and David W. Hart, "An Efficient Algorithm for Shortest Paths
+   in Vertical and Horizontal Segments," WADS 1997, pp. 234-247.
+   DOI: https://doi.org/10.1007/3-540-63307-3_63
+   Original paper mirrored at:
+   https://archive.algo.is/camps/mipt/2016/eppstein1997.pdf
+
+   The printed abstract gives exact O(N^(3/2) log N) time and O(N^(3/2)) space
+   for horizontal/vertical segments. It suppresses many interior grid crossings
+   as graph vertices while preserving an exact route. Its graph is not planar
+   because geometric crossings need not be graph vertices. This is related
+   sparsification, but with strong orientation restrictions and finite segments.
+   Some author summaries omit the log; the printed original includes it.
+
+Historical status versus an October 2026 status claim
+
+7. Jeff Erickson, "Open Algorithmic Problems," shortest-path entry.
+   https://jeffe.cs.illinois.edu/open/algo.html
+
+   The page's own footer is 05 Sep 1997. It asks for a subquadratic exact
+   algorithm, mentions an Omega(N log N) lower bound by convex-hull-size
+   verification, and still calls the two-pencil case open. The latter claim is
+   superseded by the 2003 originals. The lower-bound reduction is not proved
+   there. A recent crawl date is not a recent mathematical update. Cite this
+   as historical problem provenance, not evidence of the problem's current
+   status or as a complete model-specific optimality proof.
+
+8. Anton Likhtarov, "Shortest paths in line arrangements," UBC MSc thesis,
+   May 2020, supervisor Will Evans.
+   DOI: https://doi.org/10.14288/1.0389809
+   Handle: http://hdl.handle.net/2429/74003
+   University catalogue: https://www.cs.ubc.ca/cs-theses/cs-theses-2020
+
+   METADATA ONLY. The university catalogue confirms the title, author, degree,
+   date, supervisor, DOI, and handle. The repository landing page and ordinary
+   download URL returned a UBC unusual-activity block; the handle route was
+   also inaccessible. I did not bypass the block or infer a theorem, algorithm,
+   or open-problem status from its title. This is the most consequential gap
+   in this audit. It should be read before a strong novelty assertion.
+
+Other important leads not technically verified from original full text
+
+9. Chandler Davis, "The Short-Cut Problem," American Mathematical Monthly
+   55(3), 147-150 (March 1948).
+   https://doi.org/10.1080/00029890.1948.11991930
+   Publisher contents: https://www.tandfonline.com/toc/uamm20/55/3?nav=tocList
+   Publisher metadata confirms author/title/pages; full text was inaccessible.
+   Hart 2001/2003 credits it with a structural shortcut result. I cannot say
+   exactly which theorem it proves, or exclude an equivalent geometric lemma.
+   Do not confuse its 2018 online-publication date with the 1948 print date.
+
+10. Danny Z. Chen, Ovidiu Daescu, Xiaobo Hu, and Jinhui Xu,
+    "Finding an Optimal Path without Growing the Tree," ESA 1998, 356-367;
+    journal version, Journal of Algorithms 49(1), 13-41 (2003).
+    https://doi.org/10.1007/3-540-68530-8_30
+    https://www.sciencedirect.com/science/article/pii/S0196677403000804
+    https://researchconnect.buffalo.edu/en/publications/finding-an-optimal-path-without-growing-the-tree/
+    https://cse.buffalo.edu/~jinhui/research.html
+
+    University abstract and author bibliography read; full text not obtained.
+    Abstract verifies a space-saving paradigm for reporting actual optimal
+    paths, but does not specifically verify the arrangement bound. The
+    O(N^2)-time/O(N)-space arrangement attribution was encountered in Hart's
+    original papers and must be labelled as that attribution.
+
+11. David Hart, "Algorithms for geometric shortest paths along routes,"
+    University of California, Irvine, doctoral dissertation, 2002.
+    https://dl.acm.org/doi/10.5555/959986
+    https://ics.uci.edu/~theory/doctorates.html
+    Metadata and search lead only; dissertation full text not obtained.
+    Could contain fuller proofs of the abbreviated conference results.
+
+Adjacent established geometry and limits of equivalence
+
+12. Franz Aurenhammer, "Power Diagrams: Properties, Algorithms and
+    Applications," SIAM Journal on Computing 16, 78-96 (1987).
+    https://doi.org/10.1137/0216006
+    Original paper mirrored by Johns Hopkins:
+    https://www.cs.jhu.edu/~misha/Spring20/Aurenhammer87.pdf
+
+    Primary full text read, especially Section 4.2, Theorems 4 and 5. These
+    establish polyhedral/power-diagram equivalence and duality between lower
+    and upper convex hulls and ordinary/maximal power diagrams. They supply
+    established lifting machinery, not a line-network shortest-path theorem.
+
+    Audit inference, not a theorem quoted from this source: for unit planar
+    sites p_i=n_i, choose power weights w_i=1-h_i. Then the standard lifting
+    height ||p_i||^2-w_i equals h_i. Thus the proposed lifted points fit regular
+    subdivision/power-diagram language (up to the author's chosen scaling and
+    sign conventions). Upper versus lower hull, vertical faces, coincident
+    sites, and degeneracies need care. This algebra does not prove that the
+    resulting primal line intersections retain an optimum.
+
+13. J. Vuillamy, A. Lieutier, F. Lafarge, and P. Alliez, "Simplification of 2D
+    Polygonal Partitions via Point-line Projective Duality, and Application
+    to Urban Reconstruction," Computer Graphics Forum 41(6), 379-393 (2022),
+    DOI 10.1111/cgf.14511.
+    https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.14511
+
+    Primary full article readable. Its Sections 5-6 explicitly use Euclidean
+    normalization of oriented homogeneous line coordinates and their unit
+    cylinder in three-dimensional coordinate space. This confirms that the
+    representation itself is prior machinery. The application is partition
+    simplification and reconstruction, not exact paths along the input lines.
+
+Recent search hits that do not settle this problem
+
+14. Joachim Gudmundsson, Yuan Sha, and Sampson Wong, "Linear Time Single-Source
+    Shortest Path Algorithms in Euclidean Graph Classes," SoCG 2026.
+    https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2026.55
+
+    Original HTML read. Corollary 16 concerns explicit sparse Euclidean graphs
+    satisfying separator and contraction hypotheses. Runtime is linear in
+    graph size. It does not construct an exact O(N)-size graph from N arbitrary
+    infinite input lines. Applying a linear graph algorithm after explicitly
+    expanding a quadratic arrangement does not yield a subquadratic line-input
+    algorithm; that last observation is the audit's parameter comparison.
+
+15. Jacob Sriraman, Eli Barton, Brittany Terese Fasy, David L. Millman,
+    Brendan Mumey, Nate Rengo, Braeden Sopp, Vasishta Tumuluri, and Binhai Zhu,
+    "Parametric Shortest Paths in a Linearly Interpolated Graph,"
+    arXiv:2604.08892v2, 15 June 2026, CG:YRF presentation abstract/preprint.
+    https://arxiv.org/html/2604.08892v2
+
+    Original problem definition read. It interpolates edge weights of a fixed
+    directed graph and represents path costs as lines in parameter-cost space.
+    Its use of line arrangements is not travel constrained to Euclidean lines.
+
+Search coverage and recommended wording
+
+Searches used both available web engines, followed references from the 2003
+papers, searched exact titles, author names, cross-line/convex-hull/weighted/
+Delaunay/Voronoi/normal-lift terms, and performed date-filtered recent searches.
+Primary full text was preferred; several unrelated search hits were screened
+by their actual problem definitions. No people were contacted. No review
+reports or other agents' findings were used. Access blocks were not bypassed.
+
+This was not an exhaustive forward-citation database search. Coverage gaps
+include the 2020 thesis, the full 2002 dissertation, Davis's original proof,
+some publisher-only papers, non-indexed work, and any recent unpublished work.
+The accessible evidence establishes historical context but does not justify
+"first ever," "optimal," or "still open in 2026" without further qualification.
+
+Defensible wording: "An O(N log N) exact algorithm of this form would improve
+the general-case quadratic bound stated in the classic papers. Our bounded
+literature search found related exact simplifications and approximation
+sparsifiers, but did not identify an equivalent hull-edge preservation theorem.
+Current novelty remains provisional, especially pending the 2020 thesis."
+
+Precise comparison needed with the Sandwich Lemma
+
+The following are comparison questions and mathematical observations from this
+audit, not claims that the candidate proof has a defect. Only the candidate's
+high-level construction was supplied to this literature review.
+
+First align the definitions. Eppstein-Hart's Lemma 6.1 concerns a portion of
+one interior line between two interior witness lines; each witness is parallel
+or has better slope in the relevant directed traversal convention. Its
+conclusion is that an optimum can avoid that portion. Their Lemma 7.1 gives
+the parallel-line special case. The comparison must retain these hypotheses.
+
+The candidate instead appears to restrict where a path may switch lines,
+potentially retaining straight-through travel at an omitted intersection.
+An avoidable line portion and an avoidable turn are different objects. To
+derive the hull theorem from the Sandwich Lemma, identify the witness lines
+and portion for each forbidden turn, and prove that the lemma's replacement
+eliminates that turn. If no such reduction exists, give a concrete arrangement
+where the hull rule excludes a turn not excluded by the stated sandwich
+criterion. This would make the difference in the theorems explicit. Neither
+direction of implication has been established by this audit.
+
+A useful geometric separation is available without a literature claim. Suppose
+all oriented unit normals n_i are distinct. Every lifted point (n_i,h_i) is an
+exposed hull vertex: the linear functional (u,z) -> n_i dot u is uniquely
+maximized there because n_i dot n_j < 1 for j != i. Thus vertex selection alone
+cannot prune any of these lines; the candidate's sparsity must come from
+restricting pairs of lines, or from later operations. For repeated normals,
+the lifts lie on a vertical line and intermediate heights are not extreme.
+Compare that special case directly with the classic parallel-line deletion,
+while separating it from the distinct-normal case.
+
+Translate the two predicates explicitly. Put S,T on the horizontal axis using
+only Euclidean similarities; orient each separator consistently from S to T.
+Write down both the directional slope inequalities and the inequalities
+certifying that the relevant lifted pair forms a hull edge. Determine whether
+one predicate implies the other, requires extra hypotheses, or is independent.
+Merely giving both constructions the name "duality" does not establish this.
+
+Check the quantifiers and composition. If the proof only shows that each
+excluded feature can individually be avoided by some optimum, it must still
+show that a single optimum avoids all excluded features simultaneously. A
+sequence of replacements needs a terminating potential or a deletion order
+that preserves valid witnesses; a replacement must not reintroduce a forbidden
+turn. A direct global supporting-plane argument could instead prove the
+stronger simultaneous statement. State which of these is actually proved.
+
+Keep the scope of the predicates separate at the boundary. Specify whether
+the hull is computed before or after exterior-cell clipping, what happens to
+a replacement that reaches that boundary, and how lines through S or T are
+handled. The preservation claim should identify which contacts are explicitly
+retained in addition to hull-selected cross-line intersections.
+
+Finally, distinguish an actual hull edge from an arbitrary pair in a common
+face. A face with m vertices has only m boundary edges but quadratically many
+vertex pairs. Equal-length cases, coplanar lifted faces, coincident normals,
+and concurrent primal lines therefore need an explicit convention and a proof
+that it retains some exact optimum. A linear-size triangulation or tie rule
+cannot be assumed safe merely because the supporting face is known.
+
+For the manuscript, also compare Kavitha-Varadarajan's triple-cross-line
+deletion observation. Give the hull preservation theorem independently unless
+the implication from a prior lemma is proved. Separate geometric-operation/
+real-RAM complexity from bit complexity, and do not deduce a model-specific
+lower bound solely from the historical web page.

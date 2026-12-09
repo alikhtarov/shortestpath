@@ -1,0 +1,422 @@
+\section{Deterministic predicate contract and workspace}\label{app:predicates}
+This appendix specifies the arithmetic interface used by Sections~\ref{sec:algorithm}--\ref{sec:degenerate}.
+It imports the published combinatorial correctness and linear merge bound of
+Preparata--Hong (PH)\,\cite{ph}. The rational predicates, degree bounds,
+zero conventions, polar-dual halfplane construction, and workspace schedule
+are specified here. This is a proof-level contract, not an executable
+implementation certificate.
+
+\subsection{Objects and a fixed rational representation}
+
+Remove coincident original roads before assigning perturbations.  Handle
+the shared-terminal-road and disconnected parallel cases first.  Choose
+distinct terminal roads $q,t$, construct the distant bounding square using
+the original finite route length $U$, and deduplicate its roads as well.
+The original normalized coefficients and $S,T,U$ are exact-real constants.
+For original road $i$, with unit normal $(a_i,b_i)$ and offset $h_i$, put
+\begin{align*}
+ D_i&=1+d_i^2,\\
+ A_i&=(1-d_i^2)a_i-2d_i b_i,\\
+ B_i&=2d_i a_i+(1-d_i^2)b_i,\\
+ F_i&=(h_i+e_i)D_i.
+\end{align*}
+The perturbed road is $A_i x+B_i y=F_i$.  The degrees of
+$D_i,A_i,B_i,F_i$ are at most $2,2,2,3$, respectively, and $D_i>0$.
+An orientation sign chosen by a previous predicate is thereafter an ordinary
+constant in $\{-1,1\}$; it introduces no further symbolic variable.
+
+A separator lift is
+\[
+ p_i=\frac{1}{D_i}(\sigma_i A_i,\sigma_i B_i,\sigma_i F_i),
+\]
+where $\sigma_i$ orients the road from its source side to its target side.
+Store a hull vertex by the original road identifier $i$, and a face by its
+three vertex identifiers.  A reference face is never a recursively
+constructed plane.
+
+For an intersection $X_{ij}$, use the homogeneous record
+\[
+ X_{ij}=[x_{ij}:y_{ij}:w_{ij}]
+ =[F_iB_j-B_iF_j:A_iF_j-F_iA_j:A_iB_j-B_iA_j].
+\]
+Its coordinate numerators have degree at most $5$ and its denominator
+degree at most $4$.  The record stored in the data structure is simply
+$(i,j)$; these bounded expressions are evaluated on demand.  Every
+denominator sign is checked before clearing that denominator.
+
+Let $V_q=F_q-A_qS_x-B_qS_y$.  The projected source has homogeneous record
+\[
+ S'=[S_xD_q^2+V_qA_q:S_yD_q^2+V_qB_q:D_q^2].
+\]
+The target has the analogous record using $t,T$.  Thus their numerator
+degrees are at most $5$, their denominator degrees at most $4$, and their
+denominators are positive.  Road-side classification at a terminal uses
+the numerator
+\[
+ A_i X+B_i Y-F_i W
+ \quad\text{for }[X:Y:W]=S'\text{ or }T',
+\]
+of degree at most $7$.  Perform classification anew on $S',T'$; choose
+separator orientations and terminal-containing halfplanes from these signs.
+The prescribed incidence of $S'$ with $q'$ and of $T'$ with $t'$ is an
+identity, not a sign to be artificially made positive.
+
+\subsection{The chosen deterministic three-dimensional hull}
+
+Use the PH divide-and-conquer hull algorithm with its projection onto the
+first two coordinates.  Sort lifts by their first coordinate and recurse
+on contiguous halves.  Stop at at most eight points; enumerate the hull
+facets there with constant-size orientation tests.  If the entire hull
+has at most three points, use the manuscript's all-pairs rule instead.
+Every nontrivial recursive merge therefore has children with at least four
+points, which are full-dimensional under the symbolic genericity.
+
+PH maintains cyclic vertex adjacency lists and the projected planar hull.
+Its planar tangent search uses coordinate and slope comparisons.  Its
+spatial merge compares candidate faces about a shared edge, first within
+each child and then between the two winners.  It updates the adjacency
+lists along the resulting seam.  The cited merge theorem gives a linear
+number of these comparisons and pointer operations\,\cite[Sections 3--4,
+pp.~90--93]{ph}.
+
+Use doubly linked incidence lists with reciprocal edge pointers and
+consistent surface orientation.  Maintain their cyclic orders by the PH
+splices, rather than sorting a vertex's incident edges afresh.  This is
+essential: repeatedly sorting adjacency lists is not part of the claimed
+linear merge.  Store the projected hull as a cyclic list or array of input
+identifiers.  All loop, identifier, and adjacency tests are ordinary
+integer or pointer operations.
+
+The perturbation makes the three lift coordinates pairwise distinct when
+the identifiers differ; the corresponding numerator polynomials are
+nonzero.  In addition, the projected points are distinct points of the
+unit circle, so no three are collinear and every projected point is
+extreme.  No four lifts are coplanar.  These facts suffice for the
+nondegenerate PH branch used here.  Coordinate comparisons can still be
+implemented lexicographically, returning exact zero where appropriate.
+
+\subsubsection{The planar merge predicates}
+
+For projected lift points $u,v$, PH's slope is
+\[
+ L(u,v)=\frac{u_x-v_x}{u_y-v_y}.
+\]
+Its denominator is nonzero for distinct projected identifiers in this
+perturbation.  A slope comparison uses the signs of the two denominators
+and the cross-multiplied numerator.  Each projected coordinate difference
+has numerator degree at most $4$ over the common pair denominator;
+therefore a slope comparison has degree at most $8$ and uses at most four
+road identifiers.  The alternatives for the other common tangent use
+the same predicates with arguments or inequalities reversed.
+
+Projected planar orientation is the sign of
+\[
+ \det\begin{pmatrix}
+ \sigma_i A_i&\sigma_i B_i&D_i\\
+ \sigma_j A_j&\sigma_j B_j&D_j\\
+ \sigma_k A_k&\sigma_k B_k&D_k
+ \end{pmatrix},
+\]
+which has degree at most $6$.  Three-dimensional orientation uses the
+four rows $(\sigma_i A_i,\sigma_i B_i,\sigma_i F_i,D_i)$ and has degree
+at most $9$.  Orient the constant-size base hull's triangular faces using
+this last predicate; its incidence orders then follow combinatorially
+from the oriented faces.
+
+\subsubsection{An explicit rational merge-angle comparator}
+
+The following derivation supplies the actual spatial comparison.  The
+letters $Q,S,R,T$ in this subsection denote local hull vertices, not the
+path terminals.  It
+does not require computing the angle or taking a symbolic square root.
+Let the current edge have endpoints $Q,S$, put $s=S-Q$, and let the
+reference half-plane through that edge have a ray represented by $r$.
+For an input reference face with third vertex $R$, take $r=R-Q$.
+For the initial vertical reference half-plane supplied by the projected
+bridge, take $r=\eta(0,0,1)$, where $\eta\in\{-1,1\}$ denotes the chosen
+half-plane.  This is an axis constant, not a newly perturbed point.
+For a candidate third vertex $T$, put $v=T-Q$ and define
+\begin{align}
+ a(T)&=(s\cdot s)(r\cdot v)-(r\cdot s)(v\cdot s),\label{eq:ang-a}\\
+ b(T)&=s\cdot(r\times v).\label{eq:ang-b}
+\end{align}
+Neither $r$ nor a legal candidate $v$ is parallel to $s$.
+
+Let $\theta_T\in[0,\pi]$ be the convex interior dihedral angle between
+the reference half-plane and the candidate half-plane.  Projecting their
+two rays onto $s^\perp$ gives
+\[
+ a(T)=\|s\|^2(r_\perp\cdot v_\perp),\qquad
+ |b(T)|=\|s\|\,\|r_\perp\times v_\perp\|.
+\]
+Consequently, when $b(T)\ne0$,
+\begin{equation}\label{eq:key}
+ \kappa(T):=\frac{a(T)}{|b(T)|}
+          =\|s\|\cot\theta_T.
+\end{equation}
+For the same edge and reference, the positive factor $\|s\|$ is common.
+The candidate with the larger convex interior angle has the smaller
+$\kappa$.  For candidates $T_1,T_2$ with nonzero $b$,
+\begin{equation}\label{eq:compare}
+ \sgn(\theta_{T_1}-\theta_{T_2})
+ =-\sgn\bigl(a(T_1)|b(T_2)|-a(T_2)|b(T_1)|\bigr).
+\end{equation}
+Absolute values mean sign tests followed by multiplication by a known
+sign.  Both PH's within-child comparisons and its comparison between
+the two child winners use this same formula.
+
+This definition uses the actual reference \emph{half-plane}, hence its
+reference ray.  Arbitrarily negating that ray replaces an angle by its
+supplement and is not an innocuous normal-sign change.  An implementation
+that represents the supplementary exterior angle must reverse its order.
+Equation~\eqref{eq:compare}, with the stated half-plane convention, avoids
+that ambiguity.  It is an independent sign-explicit derivation of the
+rational dihedral comparison needed by the PH merge; PH's own cotangent
+calculation is on p.~92\,\cite{ph}.
+
+The supporting-plane invariant is also relevant.  The reference is an
+already determined supporting face, initially the vertical plane through
+a projected common tangent.  Other candidate vertices lie on one side
+of its plane.  Thus the candidates sweep a single convex half-turn around
+the edge.  Maximizing the interior angle selects its other extreme
+supporting half-plane.  The PH adjacency scan and its amortization are
+used unchanged; this formula implements its numerical comparison, not
+a replacement that scans every input point at every step.
+
+\paragraph{Zeros and illegal arguments.}
+First exclude the edge endpoints and, in the ordinary reference-face
+case, the already used reference vertex, by identifier tests.  In a
+general helper call, $b(T)=0$ is assigned angle $0$ if $a(T)>0$ and angle
+$\pi$ if $a(T)<0$.  The case $a(T)=b(T)=0$ indicates a ray parallel to
+the edge and is outside the comparator's domain, rather than a division
+by zero to be evaluated.
+
+For legal noninitial PH candidates, $b(T)=0$ would make four distinct
+lifts coplanar.  For an initial vertical reference, it would make three
+projected points collinear.  Both are excluded here.  Two distinct legal
+candidates have unequal angle keys: on the same side of the reference
+plane, equality puts $Q,S,T_1,T_2$ in one plane.  Repeated identifiers
+return equality as a structural case.  No geometric zero is resolved by
+an arbitrary sign; structural equalities stay zero.  This also covers the
+initial orientation choice and its symmetric reverse traversal.
+
+\begin{lemma}[Degree of the merge comparison]\label{lem:angle-degree}
+Each merge-angle predicate has at most five perturbed road identifiers.
+After denominator clearing, its polynomial tests have degree at most $77$.
+\end{lemma}
+\begin{proof}
+Let $I$ be the identifiers of $Q,S,R,T_1,T_2$, omitting $R$ for a vertical
+reference, and put $D=\prod_{i\in I}D_i>0$.  Then $|I|\le5$ and
+$\deg D\le10$.  Express each lift with this common denominator.  Its
+coordinate numerators have degree at most $3+2(|I|-1)\le11$.
+The numerator vectors for $s,r,v_1,v_2$ therefore have degrees at most
+$11$; for a vertical $r$, use the numerator vector $D\eta(0,0,1)$.
+Write $\widehat a_j,\widehat b_j$ for the expressions
+\eqref{eq:ang-a}--\eqref{eq:ang-b} on those numerator vectors.  Then
+\[
+ a(T_j)=\widehat a_j/D^4,\qquad
+ b(T_j)=\widehat b_j/D^3,
+ \qquad
+ \deg\widehat a_j\le44,\quad\deg\widehat b_j\le33.
+\]
+After the signs of $\widehat b_j$ have been obtained, the sign in
+\eqref{eq:compare} is that of
+$\widehat a_1|\widehat b_2|-\widehat a_2|\widehat b_1|$.
+Its degree is at most $44+33=77$.  The smaller zero/sign tests satisfy
+the same bound.  The common positive denominator does not affect signs.
+\end{proof}
+
+\subsection{Halfplane intersection by a planar polar dual}
+
+Use the following specific construction instead of leaving a halfplane
+intersection implementation implicit.  Let $W=(S'+T')/2$.  Since no
+remaining road contains both terminals, the open segment between them
+is in the interior of every selected E halfplane; hence $W\in\interior P$.
+Write $W=[X_W:Y_W:H_W]$ with
+\begin{align*}
+ H_W&=2D_q^2D_t^2,\\
+ X_W&=X_{S'}D_t^2+X_{T'}D_q^2,\\
+ Y_W&=Y_{S'}D_t^2+Y_{T'}D_q^2.
+\end{align*}
+Here $X_{S'},X_{T'}$, and their $Y$ counterparts denote the terminal
+numerators already specified.  Thus $H_W>0$, $\deg H_W\le8$, and
+$\deg X_W,\deg Y_W\le9$.
+
+For E road $i$, choose $\tau_i$ so its containing halfplane is
+$\tau_i(A_i x+B_i y-F_i)\le0$, and put
+\[
+ M_i=F_iH_W-A_iX_W-B_iY_W,\qquad
+ z_i=[\tau_i A_iH_W:\tau_i B_iH_W:\tau_i M_i].
+\]
+Its homogeneous denominator is positive.  Numerator degrees are at most
+$10$, and the denominator degree is at most $11$.  After translating by
+$W$, the halfplane is exactly $z_i\cdot(x-W)\le1$, where $z_i$ now denotes
+the corresponding Cartesian point.  Consequently
+\[
+ P=W+\bigl(\conv\{z_i:i\in E\}\bigr)^\circ.
+\]
+The bounding roads imply that $P$ is bounded.  The origin is therefore in
+the interior of this dual convex hull: otherwise a separating line through
+the origin would supply an unbounded feasible primal ray.
+
+Compute the dual planar hull by lexicographic coordinate sorting followed
+by the two monotone-chain stack scans.  In each scan append an identifier
+and pop while the last turn is nonconvex.  Each identifier is pushed and
+popped at most a constant number of times.  The hull's cyclic vertices
+are the active E road identifiers in cyclic outward-normal order.  Intersect
+successive original road records to obtain the vertices of $P$.
+
+The dual predicates are explicit.  Comparing a coordinate of $z_i,z_j$
+cross-multiplies positive denominators and has degree at most $21$;
+lexicographic ties use the other coordinate.  Planar orientation is the
+determinant of three homogeneous $z$ rows and has degree at most
+$10+10+11=31$.  These tests involve at most five road identifiers,
+namely the three arguments plus $q,t$.  No three dual points are collinear,
+since the determinant vanishes exactly when their three primal roads are
+concurrent.  Any structural equality is nevertheless returned as zero;
+the monotone-chain rule removes a middle collinear point if one is supplied.
+Coincident dual points would be coincident primal roads and have already
+been excluded.
+
+\subsection{Clipping, graph incidences, and the full catalogue}
+
+Store the cyclic active-boundary identifiers and their pair intersections.
+Order nonzero direction vectors using their upper/lower-half-circle flag
+and a two-by-two determinant.  In the first flag, include vectors with
+positive second coordinate and the positive horizontal ray.  Within one
+flag, the determinant gives angular order.  Coordinate zeros are handled
+literally.  A query normal and its negative locate the projection extrema
+by binary search in the boundary normal order.  On each monotone chain,
+use the road-side test at a vertex to locate the boundary edge crossed by
+the query road.  Intersect that edge's road with the query road to get a
+port.  This costs $O(\log N)$ comparisons per separator.
+
+Every perturbed road is nonvertical: $B_i$ is a nonzero polynomial, even
+when its original value vanishes.  Sort all incidences on a road by their
+Cartesian $x$ coordinate.  The order may reverse relative to a chosen
+travel direction, which has no effect on undirected consecutive edges.
+For a candidate hull intersection, compare its $x$ coordinate with the
+two ordered port coordinates on one incident road.  This is the complete
+constant-time clipping test.  A Cartesian coordinate of either a terminal
+or an intersection has numerator degree at most $5$ and denominator degree
+at most $4$, so every such comparison has degree at most $9$ after the
+denominator signs are accounted for.
+
+\begin{longtable}{@{}p{0.48\textwidth}rrp{0.19\textwidth}@{}}
+\hline
+Predicate family & Roads & Degree & Representation\\
+\hline
+\endhead
+Signs of road-normal coordinates; half-circle flags & 1 & 2 & $A_i,B_i$\\
+Direction determinant / parallelism & 2 & 4 & $A_iB_j-B_iA_j$\\
+Side of road at projected terminal & 2 & 7 & Homogeneous side\\
+Side of road at pair intersection; concurrence & 3 & 7 & Homogeneous side\\
+Lift coordinate comparison & 2 & 5 & Positive $D_i$\\
+Projected lift orientation & 3 & 6 & $3\times3$ determinant\\
+Projected slope comparison & 4 & 8 & Signed denominators\\
+Lift orientation / signed coplanarity & 4 & 9 & $4\times4$ determinant\\
+PH merge-angle signs and comparisons & 5 & 77 & Lemma~\ref{lem:angle-degree}\\
+Dual-halfplane denominator sign & 3 & 11 & $\tau_i M_i>0$\\
+Dual planar coordinate comparison & 4 & 21 & Positive denominators\\
+Dual planar orientation & 5 & 31 & Homogeneous determinant\\
+Incidence/port Cartesian coordinate comparison & 4 & 9 & Signed denominators\\
+\hline
+\end{longtable}
+
+The ``Roads'' column counts distinct perturbation records per call;
+$q,t$ are included wherever their projected terminals occur.  Constants
+such as $U$ have already been computed from original data with constant-size
+formulas and carry no perturbation variables.  The maximal perturbation
+arity is therefore five roads, or ten variables.  Genericity checks and
+the nonvertical condition use predicate families already in this table.
+Identifier, array-bound, list, and heap bookkeeping is separate ordinary
+RAM work.  No geometric primitive absent from this table is needed by the
+specified construction.
+
+\subsection{A concrete hierarchy and structural-zero rule}
+
+Enumerate all $d_i,e_i$ as $z_1,\ldots,z_m$ and choose
+\[
+ \boxed{\mathcal B=128,\qquad z_j=\varepsilon^{\mathcal B^j}.}
+\]
+After denominator signs are known, every table entry is a polynomial sign
+test of total degree at most $77$ in at most ten variables.  A fully
+collected polynomial therefore has at most $\binom{87}{10}$ monomials,
+a fixed constant independent of $N$.  Every variable exponent is less
+than $128$, so distinct monomials have distinct exponent sums after the
+substitution.  A monomial's exponent is stored as a sparse list of pairs
+(variable identifier, exponent), never as the integer $128^j$.
+Lexicographic comparison from the largest differing variable identifier
+orders these exponents correctly.  Collect like monomials before choosing
+the first nonzero coefficient.
+
+If all coefficients vanish, return exact zero.  Otherwise the sign of the
+first nonzero coefficient is the eventual sign for positive sufficiently
+small $\varepsilon$.  The number of exact-real operations per predicate
+is a constant (not necessarily a useful practical constant).  Generic
+failures are nonzero members of the table's polynomial families, including
+all signed four-lift coplanarities.  The bounded-degree injectivity makes
+them nonzero after substitution.  No claim of algebraic independence in
+arbitrary degree is needed.
+
+This phase uses no symbolic path lengths, Euclidean distances, square
+roots, inverse trigonometric functions, or algebraic roots.  Square roots
+in original normalization and the initial constant $U$ precede it.
+Euclidean edge weights and Dijkstra comparisons follow the limiting-graph
+construction, in the manuscript's stated exact-real model.
+
+\subsection{Deterministic time and linear live workspace}
+
+PH contributes $O(k)$ predicate and pointer work when merging two hulls
+with total input size $k$; the recurrence gives $O(N\log N)$ work.
+Constant-cost simulation of the preceding catalogue preserves that bound.
+Dual halfplane sorting takes $O(N\log N)$ time and its stack scans take
+$O(N)$ time.  There are $O(N)$ hull-edge candidates and $O(N)$ clipping
+queries, and the total number of graph incidences is $O(N)$.  Sorting the
+incidence lists therefore also costs $O(N\log N)$.
+
+The linear-space claim is an explicit schedule, rather than an assertion
+that all recursive hulls may be retained.  Traverse the PH recursion
+depth first.  A completed child retains only its current adjacency records
+and projected hull.  During a merge retain the two children, one linear-size
+seam/output buffer, and the linear visitation/deletion workspace.  Splice
+or rebuild the surviving lists, then release both old child structures and
+all merge temporaries.  Do not retain a merge history or copies of the
+children after return.  Newly created adjacency records are linked from
+the known seam incidences; no global edge sort or dictionary is needed.
+
+At any time the completed sibling hulls and the current subproblem's
+children correspond to disjoint input subsets, whose total sizes are at
+most $N$.  Their live structures are linear in those sizes.  The current
+merge's new buffers add only a constant multiple of its own size, at most
+$N$.  The recursion stack has $O(\log N)$ index records.  Thus live hull
+workspace is $O(N)$ real/index words.  This space conclusion is derived
+here from the PH adjacency representation and the release schedule; it is
+not quoted as an explicit workspace theorem from the old paper.
+
+The other phases use arrays or stacks of linear size and constant-size
+temporary predicate expansions.  They can be run sequentially, releasing
+unneeded structures.  The graph, a binary heap for the final Dijkstra
+run, and its distance/predecessor records also use $O(N)$ words.
+
+\begin{proposition}[Repaired construction contract]
+Under the generic hull theorem and the published PH hull/merge theorem,
+the symbolic graph topology described above can be constructed
+deterministically in $O(N\log N)$ time and $O(N)$ space in the stated
+exact-real RAM.  Every topology predicate has at most five perturbed road
+arguments and cleared degree at most $77$; the hierarchy base $128$
+suffices.  The manuscript's separate finite-limit and distance-continuity
+arguments then apply to this topology.
+\end{proposition}
+
+\paragraph{What is, and is not, justified by the source.}
+The PH paper provides the merge's combinatorial construction and linear
+operation argument, including the two types of angle comparisons and the
+cyclic adjacency representation.  It describes the spatial merge
+informally rather than supplying complete executable pseudocode.  This
+addendum consequently imports that published algorithmic theorem; it does
+not claim a line-by-line implementation verification.  The rational
+angle predicate above, the polar-dual halfplane routine, the explicit
+degree bound, and the live-space schedule are derived here.  None depends
+on an unexamined symbolic square root, an unbounded-arity constructed
+object, or an assumption that numerical angle comparisons are primitive.

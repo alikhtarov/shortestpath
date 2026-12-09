@@ -1,0 +1,436 @@
+INDEPENDENT REFEREE REPORT — CONSTRUCTION, COMPLEXITY, AND DEGENERACIES
+Date: 2026-10-09
+Document: line_arrangement_hull_proof.tex
+Scope: Sections 6–7, with the definitions in Section 1.
+
+I read only the specified manuscript among the local research files. I did
+not read other reviews, run the experimental scripts, or inspect an
+implementation. I checked two primary algorithmic references listed below.
+
+EXPLICIT ASSUMPTION
+
+Throughout this report I ASSUME the generic geometric theorem: under the
+stated generic assumptions, every genuine C–C turn of a shortest path is
+a hull edge. I also use the elementary no-return/halfplane containment
+argument. This report does not validate Sections 2–5. In particular, its
+conditional assessment must not be represented as an independent proof of
+the proposed overall result.
+
+VERDICT
+
+I found no substantive counterexample or fatal mathematical obstruction
+in Sections 6–7 under that assumption and the explicitly strong exact-real
+model. The limiting-graph strategy is more than an appeal to generic
+perturbation: its compactness and continuity arguments do address the
+principal ways in which such an appeal can fail. Nonuniform infinitesimal
+scales, endpoint concurrency, parallel roads, and coinciding limiting
+vertices do not by themselves invalidate it.
+
+The presentation nevertheless needs repairs. The most consequential is
+the algorithm interface behind lines 442–462: name a deterministic hull
+construction and give its actual finite predicate catalogue. The wording
+"choose ... implementations" does not by itself certify their algebraic
+depth or their workspace. This omission is repairable using known
+algorithms; it is not evidence that the claimed bound is false. There are
+also smaller omissions about duplicate removal, generic box construction,
+the existence of shortest road sequences, and the finite-limit argument.
+
+A. SOUND ARGUMENTS
+
+A1. The generic sparse graph preserves the distance, conditional on the
+    generic hull theorem.
+
+After the shared-road case is removed, an E road cannot contain an
+interior point of ST: an affine equation zero at an interior point and of
+one sign at both endpoints would have to be zero at both endpoints.
+Consequently the open segment (S,T) lies in int P. An E road has no point
+in int P because its containing halfplane is one of P's constraints.
+Its positive-length portions inside P must therefore be boundary portions.
+
+Under genericity, every switch between two E roads is a polygon vertex,
+every C–E switch is a clipping port, and every C–C switch is retained by
+the assumed hull theorem. S and T lie on active boundary edges. Thus a
+shortest road path can be subdivided into graph edges. Conversely, every
+graph walk is a feasible continuous road walk. The abstract graph may
+have crossings at which switching is prohibited; this does not invalidate
+either direction of the distance comparison. It is a subset of feasible
+road walks, not a claim that the graph represents all possible road walks.
+
+A2. The linear size count is valid in the generic case.
+
+A three-dimensional hull on m vertices has O(m) edges; the small cases
+m <= 3 are explicitly treated. P has O(N) boundary edges and vertices.
+There are two ports per separator. No triple concurrency means that a
+retained crossing does not acquire an unbounded number of incidences.
+Each crossing/port/polygon vertex contributes a constant number of road
+incidences, and each terminal contributes one. Joining consecutive
+incidences therefore produces O(N) edges, even if one road carries many
+retained vertices. The relevant sum of sorting costs is
+
+    sum_r k_r log k_r <= (sum_r k_r) log(sum_r k_r) = O(N log N).
+
+This incidence argument must be applied to the perturbed graph in
+Section 7, not directly to an unperturbed arrangement with concurrency.
+The manuscript does apply it in the correct order.
+
+A3. The proposed clipping method has the claimed query complexity.
+
+Store P's vertices and outward edge-normal directions in cyclic arrays.
+Binary search in the edge-normal order identifies the support vertices
+for the query normal and its negative. Each of the two chains between
+the extrema is monotone in normal projection. A binary search on each
+chain identifies the crossed boundary edge, and intersecting its road
+with the query road gives the port.
+
+Genericity excludes parallel query/boundary roads and a query passing
+through a polygon vertex, so the two crossings are proper. A separator
+crosses (S,T), hence crosses int P and has two distinct ports. Comparisons
+use constant-size formulas in the query road and at most a few boundary
+road identifiers. Testing a candidate i–j intersection against the stored
+interval on road i is sufficient: that interval is precisely i intersect P.
+It is unnecessary to perform a fresh O(log N) polygon-membership query
+for each candidate. Even doing so would still preserve O(N log N), but
+the stated O(1) per-candidate test is justified.
+
+A4. The distant box is a valid compactness device.
+
+The initial feasible route uses at most three road segments, so U is
+computed from a constant number of intersections and Euclidean lengths
+after a linear search for the terminal roads and, if needed, a transverse
+road. Its endpoints imply ||T-S|| <= U. The four box lines are at distance
+3U from S, so a path of length <= U cannot touch them. A small perturbation
+of the four containing halfplanes still bounds a polygon in one fixed
+compact region: their normals remain positively spanning and their
+adjacent corners converge to the square's corners.
+
+The perturbed instance need not use the same feasible route through its
+chosen terminal roads. In particular, originally parallel terminal roads
+can intersect far away after perturbation. This causes no failure: the
+continuity proof transfers an original feasible or shortest route via its
+nonparallel turns and supplies a uniformly bounded perturbed route.
+
+A5. The rational rotation is an effective way to avoid symbolic square
+    roots in topology predicates.
+
+Write an original unit normal as (a_i,b_i), and set
+
+    D_i = 1+d_i^2,
+    A_i = (1-d_i^2)a_i - 2d_i b_i,
+    B_i = 2d_i a_i + (1-d_i^2)b_i,
+    H_i = (h_i+e_i)D_i.
+
+The perturbed road is A_i x+B_i y=H_i. These polynomial coefficients
+have total degrees at most 2, 2, and 3. D_i is positive. Normalization
+uses square roots only once, on original real data, as allowed by the
+model; R(d_i) then preserves unit length identically.
+
+Useful checks on the locality claim are:
+
+  * Parallelism: A_i B_j-B_i A_j, degree at most 4.
+  * Triple concurrency / side of a pair intersection: a 3-by-3
+    determinant in (A_i,B_i,-H_i), degree at most 7.
+  * Signed-lift coplanarity: rows
+    (sigma_i A_i,sigma_i B_i,sigma_i H_i,D_i), degree at most 9.
+  * A pair intersection has homogeneous x,y numerators of degree at
+    most 5 and denominator of degree at most 4.
+  * Projected terminal coordinates have numerators of degree at most 5
+    and denominator D_q^2 or D_t^2 of degree 4. Road-side classification
+    at such a terminal has degree at most 7 after clearing denominators.
+  * Comparing Cartesian coordinates of two intersection vertices has
+    degree at most 9 after denominator signs are handled. General
+    orientation of three such vertices still has constant degree
+    (at most 14 with these homogeneous coordinates).
+
+These examples are not a complete catalogue for an unspecified hull
+implementation. They do substantiate that the clipping, ordering,
+classification, and usual orientation primitives need no growing
+algebraic expressions. Signed reorientation of a road after classification
+only multiplies these expressions by known signs.
+
+A6. The nonuniform infinitesimals do not force exponential computation.
+
+For a fixed predicate family, let Delta bound all degrees after denominator
+clearing and include the genericity polynomials. Choose B>Delta. The map
+
+    product_j z_j^(alpha_j) -> epsilon^(sum_j alpha_j B^j)
+
+is injective on the relevant monomials because 0 <= alpha_j < B. Each
+predicate uses only a constant number of variables and constant degree,
+so its fully collected polynomial has a constant number of monomials.
+Its first nonzero coefficient therefore determines its eventual sign
+after O(1) exact-real work. Comparing sparse exponent lists from their
+largest differing variable index gives the same order without forming
+B^j. Variable identifiers occupy ordinary O(log N)-bit index words.
+
+This argument does not require the univariate substitutions to be
+algebraically independent in all degrees. They are not: sufficiently
+high-degree relations exist. Degree-bounded injectivity is precisely what
+is needed here. Nor does it require a uniform numeric epsilon valid for
+all inputs. For a fixed input, finitely many nonzero relevant polynomials
+have a common sufficiently small interval with their eventual signs.
+
+Independent rotations make the parallelism polynomials nonzero.
+Independent offsets make concurrency and endpoint-incidence conditions
+nonzero. For coplanarity, the coefficient of an offset contains a
+determinant of three normal points; with distinct rotated normals on the
+unit circle, that determinant is nonzero. Therefore the proposed
+perturbation does eliminate the stated geometric degeneracies. If a
+chosen algorithm needs additional coordinate-order genericity, its
+polynomials must also be included; these perturbations remove those
+ordinary equal-coordinate conditions as well.
+
+A7. Multiple endpoint incidences are handled correctly.
+
+S' is exactly on q' and converges to S; likewise for T'. If the original
+optimal path begins on a different road r through S, then q and r are
+distinct after duplicate removal and cannot be parallel. Therefore
+q' intersect r' converges to S and the extra connector has length tending
+to zero. The analogous target connector works independently.
+
+The connector may introduce a tiny reversal or a repeated visit to a
+road in the transferred path. This is harmless: the upper-bound argument
+needs a feasible path, not a shortest one or one satisfying no-return.
+Changes in whether formerly incident roads are C or E are also harmless
+provided classification is performed on S',T', not copied from S,T.
+
+A8. Originally parallel intersections cannot survive clipping.
+
+Every retained pair-intersection lies in the fixed compact bounding
+region. If the two original roads were distinct and parallel, any
+convergent subsequence of those intersection points would lie on both
+original roads by continuity of their equations, a contradiction.
+After duplicate removal the only remaining possibility is that the
+original pair is nonparallel. Its intersection depends continuously on
+its coefficients and can be evaluated directly from the original pair.
+
+Unbounded candidate intersections may still be proposed by perturbed
+hull edges. They must be rejected by the symbolic clipping test before
+attempting to evaluate an original intersection. The manuscript's order
+does this. There is no need to assign coordinates at infinity or compute
+the numeric magnitude of a perturbed intersection.
+
+A9. The distance continuity argument is valid.
+
+The transferred finite original route proves limsup D_epsilon <= D_0.
+For the other direction, take a sequence realizing the liminf. Its
+shortest perturbed paths have uniformly bounded lengths and starting
+points, so constant-speed parameterizations have a uniformly convergent
+subsequence. At each parameter value the limit lies on the original
+finite road union; this follows, for example, by taking a subsequence of
+the road identifier containing that point. Length is lower semicontinuous
+under uniform convergence by the finite-partition definition. The limit
+is an original feasible path, yielding D_0 <= liminf D_epsilon.
+
+This proof uses no lower bound on intersection angles, no rate of
+convergence, no fixed separator classification, and no unique shortest
+path. It handles arbitrary concurrency because all genuine original
+turns use nonparallel distinct roads.
+
+A10. Keeping coincident limiting vertices as separate labels is sound.
+
+For a fixed topology, finitely many simple graph paths suffice for the
+shortest distance because weights are nonnegative, including zero.
+The distance is the minimum of finitely many continuous sums of edge
+weights. Hence graph distances converge with the weights. Every limiting
+edge is still a segment on its original supporting road. The assumed
+generic exactness plus A9 gives dist(G_0)=D_0.
+
+The graph is not required to permit every switch that becomes possible
+at an original multiway intersection. It only needs to preserve an
+optimal route, and the equality-of-limits argument proves that. One
+must not claim this solely from local coincidence of vertices; the
+continuity argument is the essential justification. A zero-weight edge
+is a legitimate constant segment and causes no geometric discontinuity.
+
+A11. The computational model suffices for the final metric computation.
+
+There are O(N) limiting intersections and O(N) edge lengths. On the
+stated real RAM with square roots, exact arithmetic, and exact comparisons
+of accumulated lengths, evaluating them and running a binary-heap
+Dijkstra uses O(N log N) time and O(N) real/index words. This is not a
+bit-complexity result for rational inputs. The manuscript explicitly says
+so. It does not sneak sums of radicals into the symbolic predicate stage:
+Dijkstra runs only after taking the limit.
+
+B. REPAIRABLE OMISSIONS AND REQUIRED CLARIFICATIONS
+
+B1. Highest-priority repair: specify the deterministic hull implementation
+    and its predicate contract (lines 398–400 and 442–462).
+
+The assertion that all its tests are orientation/side tests on constant
+input subsets is not established merely by naming "standard deterministic
+geometric algorithms." Some implementations use randomized insertion,
+growing derived expressions, or store histories that would not meet the
+claimed bounds. Those implementations cannot simply be substituted.
+
+Concrete repair: cite a deterministic O(N log N) three-dimensional
+divide-and-conquer hull algorithm, use only original lift identifiers
+for its vertices, and specify the constant-size rational comparisons for
+its merge. Preparata–Hong [1], especially Section 4, is a relevant primary
+source: it compares angles between planes through constant-size input
+sets using ratios of dot/cross products, so symbolic normalization of
+plane normals or symbolic inverse trigonometric functions is avoidable.
+Its locality can be checked directly. If the manuscript keeps its narrow
+"orientation and side predicates" wording, explain the reduction of
+these angle-order tests; alternatively allow a finite catalogue of
+constant-arity rational sign predicates.
+
+State how child hull storage is freed after a merge. At any recursion
+frontier the hulls have total linear size; with reusable merge workspace,
+this gives O(N) storage. Retaining every recursion-level hull would
+unnecessarily use O(N log N) storage.
+
+Then bound the degree/monomial count of that finite catalogue and choose
+B above the common bound. An explicit numerical B is optional, but a
+fixed catalogue whose bound is independent of N is not optional. This
+is a proof-completion obligation, not merely a practical coding detail.
+I regard it as repairable because a suitable deterministic construction
+exists and its required rational tests have constant algebraic depth.
+
+B2. Fix the logical order of the finite-limit paragraph (lines 471–476).
+
+"Every intersection vertex therefore has a finite limit" does not follow
+from boundedness alone. Bounded functions can oscillate. Here the
+conclusion is true for stronger reasons already available.
+
+Concrete replacement: first take a convergent subsequence of any bounded
+retained intersection sequence; conclude that the original roads cannot
+be distinct parallel roads; invoke continuity of the nonparallel
+intersection formula to obtain the unique full limit. Alternatively,
+explicitly use that the coordinates are rational functions of epsilon,
+for which boundedness implies a finite limit. The first repair is shorter
+and avoids unnecessary algebraic terminology.
+
+B3. Make symbolic classification and reorientation explicit.
+
+Classify every perturbed road by its signed evaluations at S' and T'.
+Orient C roads from the S' side toward T'. Choose E halfplanes containing
+both perturbed terminals, with q' and t' handled by their prescribed
+zero incidence and the sign at the opposite terminal. Treat structural
+identities, such as S' lying on q', as exact zero; not every predicate is
+made nonzero by genericity. Rebuild C, E, P, and K from these decisions.
+The final sentence about classification changes has the right intent
+but does not currently give this operational instruction.
+
+B4. Specify duplicate preprocessing and its cost.
+
+For each nonzero line equation, normalize and select a canonical sign
+(e.g. first nonzero normal coordinate positive), lexicographically sort
+the resulting coefficient triples, and remove equal triples. This is
+O(N log N) time and O(N) space in the stated model. Deduplicate box
+coincidences before assigning perturbation variables as well. Never
+perturb two copies of one original line independently and then use the
+"originally parallel" argument: that argument relies on distinct
+original roads having been deduplicated.
+
+B5. Section 6's generic box is only existential as written.
+
+"The box can itself be chosen generically arbitrarily close" does not
+give a deterministic real-coordinate selection procedure within the
+claimed budget. This is not a failure of the full Section 7 algorithm,
+which already perturbs the box and all roads symbolically.
+
+Concrete repair: state that the algorithm always uses Section 7's
+symbolic augmentation, even when the original roads are generic. Present
+Section 6 as the graph construction for an already generic bounded
+instance. This avoids a separate numerical generic-box selection problem.
+
+B6. Establish existence of a finite shortest road sequence once.
+
+The upper-continuity proof starts with one. A concise preliminary lemma
+can construct the ordinary finite arrangement graph with all intersections
+and terminals and join consecutive vertices on each line. A finite
+terminal-to-terminal shortest path in that graph exists whenever connected;
+unused unbounded tails cannot improve it. Alternatively use no-return to
+bound the positive road pieces after an existence argument. This need not
+be part of the fast algorithm and need not be built by it. It is only an
+existence proof. If desired, the continuity upper bound can instead use
+arbitrarily near-optimal finite road walks.
+
+B7. Tighten several smaller statements.
+
+  * At lines 404–405 write "the open segment (S,T) lies in int P".
+    The closed segment ST does not: its endpoints lie on E roads.
+  * Define D_epsilon explicitly for the augmented perturbed arrangement,
+    including the perturbed box. This is the interpretation needed by
+    the displayed limit equality.
+  * In the lower-continuity proof first choose a sequence realizing the
+    liminf, then extract the uniformly convergent subsequence.
+  * In the topology-stabilization claim, fix deterministic branch/tie
+    rules and apply eventual signs along the finite symbolic execution.
+    The unexamined alternative branches need not be enumerated.
+  * Include algorithm-specific degeneracy polynomials in the common
+    degree bound, not just the generic geometric assumptions.
+  * Use a standard Dijkstra implementation with strict relaxations or
+    an acyclic predecessor rule so zero-weight ties cannot create a
+    predecessor cycle in path recovery.
+  * State explicitly that the space bound counts real-number and index
+    words. It is not a bound on bits required to represent radical sums.
+
+C. SUBSTANTIVE FAILURES
+
+None demonstrated in the assigned Sections 6–7 under the explicit generic
+theorem assumption and exact-real model. In particular, I do NOT find the
+following proposed objections to be valid refutations:
+
+  1. "The infinitesimal hierarchy has exponentially large exponents, so
+     predicates cannot be constant time." Sparse constant-size exponent
+     lists avoid computing those exponents.
+  2. "A parallel pair becomes intersecting after perturbation, so its
+     limiting vertex is undefined." Such a pair cannot pass the bounded
+     clipping test; it is discarded before original-coordinate evaluation.
+  3. "Perturbing a multiple endpoint incidence disconnects the desired
+     departure road." The chosen terminal road reconnects to it through
+     a nearby nonparallel intersection with vanishing cost.
+  4. "A particular triangulation of a coplanar lift face may omit an
+     essential degenerate turn." The method does not assert that an
+     arbitrary triangulation works. Its topology comes from a consistent
+     perturbation of the entire instance, and distance continuity plus
+     generic exactness proves the existence of a preserved optimal route.
+  5. "Separate labels at coincident limiting points lose all required
+     switches." Fixed-graph distance continuity proves the required
+     distance equality even without granting all new switches.
+  6. "Dijkstra needs symbolic comparisons of unbounded radical sums."
+     The topology phase does not run Dijkstra; its final metric phase is
+     on original coordinates and uses the explicitly assumed exact-real
+     comparison model.
+
+Failure to meet B1's predicate/workspace contract in a concrete chosen
+implementation WOULD invalidate the deterministic complexity claim for
+that implementation. Omitting duplicate removal WOULD invalidate the
+parallel-pair limit inference. Performing Dijkstra on symbolic lengths
+WOULD escape the constant-degree predicate analysis. The current design
+does not require any of those mistakes, and I found no reason they are
+unavoidable.
+
+Accordingly, the appropriate conditional conclusion is: Sections 6–7
+appear mathematically viable and support the claimed reduction after
+the listed proof details are supplied; they do not independently establish
+the generic hull theorem, an implementation certificate, or a polynomial
+bit-complexity algorithm.
+
+PRIMARY SOURCES CHECKED
+
+[1] F. P. Preparata and S. J. Hong, "Convex Hulls of Finite Sets of Points
+    in Two and Three Dimensions," Communications of the ACM 20(2),
+    87–93 (1977), DOI 10.1145/359423.359430.
+    https://dl.acm.org/doi/10.1145/359423.359430
+    Full paper inspected at:
+    https://www.ibr.cs.tu-bs.de/courses/ws2526/ag/material/papers/Ch2/Preparata.pdf
+    Relevant material: real-RAM model and divide-and-conquer recurrence;
+    Section 4's linear merge, local angle comparisons via rational
+    dot/cross-product expressions, and adjacency-list hull representation.
+    The O(N) workspace conclusion above is my inference from reusable
+    merge storage and the linear-size hull representations, not a quoted
+    space theorem from the paper.
+
+[2] H. Edelsbrunner and E. P. Muecke, "Simulation of Simplicity: A
+    Technique to Cope with Degenerate Cases in Geometric Algorithms,"
+    ACM Transactions on Graphics 9(1), 66–104 (1990).
+    https://www.sandia.gov/files/samitch/unm_math_579/p66_edelsbrunner_simulation_of_simplicity.pdf
+    Section 6 specifically discusses constant algebraic depth, exact
+    predicate evaluation, difficulties with shortest-path radical sums,
+    and the separate need to recover an unperturbed result. The manuscript's
+    topology-only perturbation and independent limiting-distance argument
+    directly address those last two limitations; citing SoS alone would
+    not have done so.

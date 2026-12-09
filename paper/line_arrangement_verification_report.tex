@@ -1,0 +1,243 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,array,booktabs,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Line-arrangement shortest paths}
+\fancyhead[R]{Verification record}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Verification of the proposed\\[4pt] hull-graph algorithm}\par
+{\large 9 October 2026}
+\end{center}
+
+\textbf{Outcome.} The proposed $O(N\log N)$ exact-real algorithm survived
+this round of scoped AI review and finite counterexample searches. The
+reviews found proof details that needed repair; numerical testing found
+an implementation bug. The revised manuscript includes the repairs, and
+the floating prototype now rejects the cases that triggered that bug.
+\textbf{This is not human expert review, a formal proof certificate, or a
+certified exact implementation.}
+
+\section*{What was checked}
+\begin{tabular}{@{}p{.29\linewidth}p{.63\linewidth}@{}}
+\toprule
+Check & Result and scope \\
+\midrule
+Generic geometry review & No fatal issue found in no return, angular records,
+prefix localization, the first-secant argument, or hull-edge preservation.\\[5pt]
+Separate secant review & No invalid implication found in the circle, direction
+signs, unused-contact treatment, or exterior-separator exclusion.\\[5pt]
+Exact sparse/full comparison & 700/700 distances agreed; no excluded inputs.
+Every baseline passed path and vertex-potential certificate checks.\\[5pt]
+Exact degeneracy audit & 38/38 comparisons passed: 36 symbolic-limit graphs
+and two elementary cases.\\[5pt]
+Direct secant checks & 1,400 exact rational configurations passed; 400 have
+secancy gaps scaled by $10^{-80}$.\\[5pt]
+Floating sparse prototype & 442/700 corpus cases accepted and matched within
+tolerance; 258 rejected. No remaining mismatch in accepted cases.\\[5pt]
+Complexity review & Identified a missing deterministic predicate contract.
+The revised manuscript supplies the selected hull construction, local
+rational tests, and workspace argument.\\
+\bottomrule
+\end{tabular}
+
+\section*{Independence and evidence limits}
+Six fresh AI tasks were given the manuscript and separate assignments:
+generic geometry, secant geometry, complexity, literature, sparse
+implementation, and symbolic limits. They did not receive the discovery
+history. They are separate tasks using the same model family, not six
+human referees or cross-family replication.
+
+The generic exact harness uses two independently formulated geometric
+constructions written by the primary agent. The numerical prototype and
+symbolic-limit checker were written in separate fresh tasks. Common
+arithmetic libraries, Dijkstra, and the candidate statement remain possible
+sources of correlated error. The counts below measure tested cases; they
+are not probabilities that the theorem is correct.
+
+\newpage
+\section*{Proof repairs and the remaining mathematical burden}
+The most consequential review finding concerned the general-case running
+time. Saying ``use a standard 3D hull'' did not establish that all decisions
+admit constant-cost symbolic evaluation. The revision selects the
+deterministic Preparata--Hong divide-and-conquer construction and gives
+its rational merge-angle predicates, fixed input arity, degree bounds,
+consistent tie handling, and reusable linear workspace. This is a
+mathematical specification, not executable verification of that algorithm.
+
+The following repairs are now explicit:
+\begin{enumerate}
+\item \textbf{Existence and preprocessing.} A finite full arrangement graph
+establishes existence of an optimum, for proof purposes only. Canonical
+normalization and sorting remove duplicate roads, including added box roads,
+before assigning independent perturbation variables.
+\item \textbf{Endpoint and angle signs.} The reversed two-road shortcut now
+states its endpoint-side conditions. The first-secant proof gives
+$\alpha-\pi<\theta<\beta+\pi$, making the sine signs and outward branches
+explicit. Tangent coordinates justify unsigned route lengths.
+\item \textbf{Secant inequality.} For a secant $m\cdot x=k$, $|k|<1$,
+its positive outward coordinate $t_X$ and $d=\|Y-X\|>0$ give
+\[
+ t_X^2-F(X)^2=1-k^2>0,\qquad
+ F(Y)^2-(F(X)+d)^2=2d\bigl(t_X-F(X)\bigr)>0.
+\]
+Here $F(x)=\sqrt{\|x\|^2-1}$. This algebra displays the strict shortcut
+without relying on an unstated differentiability domain.
+\item \textbf{Classification under perturbation.} Separators and exterior
+halfplanes are rebuilt from the perturbed terminals. Chosen terminal-road
+incidences are exact zeros. The algorithm always perturbs the augmented
+instance, avoiding an unspecified numerical choice of a generic box.
+\item \textbf{Limits.} Boundedness alone does not imply convergence.
+Compactness first excludes a retained originally parallel pair; continuity
+of the nonparallel intersection formula then gives a unique limit.
+The distance proof explicitly chooses a sequence realizing the liminf.
+\item \textbf{Path recovery.} Coincident limiting vertices retain their
+labels and may have zero-length edges. Strict Dijkstra relaxations and
+settled predecessors avoid cyclic predecessor chains.
+\end{enumerate}
+
+The central obligation for an outside referee is still the universal
+implication: every genuine separator-to-separator turn of a generic
+shortest path is a hull edge. Finite tests cannot establish it. The
+most sensitive parts are the global record dichotomy, the minimizing
+circle chosen from \emph{all} earlier contacts, the first later secant
+(including an unused or exterior road), and the lower offset bound that
+rules out a future separator on the far side of the disk.
+
+For degenerate inputs the relevant argument is a consistent perturbation
+of the entire instance followed by a fixed-graph limit. An arbitrary
+triangulation of a coplanar hull face is not a substitute for that argument.
+
+\newpage
+\section*{Exact experiments and their coverage}
+\textbf{Generic corpus.} Seed \file{2026100914}; 700 attempts; seven
+families with 100 cases each: mixed, dense separators, near-parallel,
+near-concurrent, near-coplanar lifts, crowded exterior lines, and endpoint
+clusters. Perturbation scales range down to $10^{-30}$. There were no
+excluded cases; the largest input had 17 roads.
+
+The dense oracle intersects roads by substitution/elimination, orders
+vertices lexicographically, and computes exact rational Euclidean lengths.
+The sparse construction instead uses homogeneous intersections, direct
+four-point hull-facet determinants, scalar halfplane clipping, and
+unit-tangent length formulas. Rational Pythagorean normals ensure that
+these particular Euclidean lengths are rational.
+
+Each dense answer $L$ has an attained path of length $L$ and vertex labels
+$\pi$ satisfying
+\[
+ \pi(S)=0,\quad \pi(T)=L,\quad
+ |\pi(u)-\pi(v)|\leq w_{uv}\quad\hbox{for every dense graph edge.}
+\]
+Summing the inequalities lower-bounds every graph path by $L$. This
+certifies the finite full-graph optimum once its geometry is constructed;
+it does not certify the universal sparse theorem. Five difficult cases
+retain complete potentials and recovered paths in the certificates file
+under \file{research/}.
+
+The corpus exercised 305 separator-to-separator bends on baseline paths;
+235 cases had such a bend. In 34 cases a bend coexisted with intermediate
+exterior-road travel. Maximum observed values were nine positive road
+supports, six intermediate exterior supports, two separate separator runs,
+and four separator-to-separator bends. These are coverage counts, not
+proposed bounds.
+
+\textbf{Degenerate corpus.} The separate symbolic checker uses exact
+\file{Fraction} polynomial coefficients and the sign of the first nonzero
+coefficient as $\varepsilon\to0^+$. It never substitutes a numerical
+epsilon. Every selected perturbation direction is checked for pair
+parallelism, triple concurrency, additional terminal incidences, and all
+signed four-lift coplanarities. A deliberately bad direction was rejected
+and replaced.
+
+All 38 comparisons passed. Cases include parallel copies, multiple
+concurrency, terminal bundles, tangent-line/coplanar-lift inputs, duplicate
+roads, shortest-path ties, a shared terminal road, and disconnected parallel
+roads. Every one of the nine chosen source/target road pairs in a triple
+terminal bundle is tested, both before and after a rational similarity and
+terminal reversal. Accepted runs performed 87,856 signed coplanarity tests,
+exercised 39 classification changes, 17 omitted hull pairs, 158 zero-length
+edges, and 127 excess coincident labels. All 328 originally parallel pairs
+were clipped out before taking limits.
+
+This checker verifies a chosen one-variable perturbation on small cases;
+it does not implement independent ordered infinitesimals or the optimized
+hull construction. Its dense and sparse branches share Fraction arithmetic
+and a Dijkstra engine, but have separate geometric construction routines.
+
+\textbf{Additional independent checks.} The secant reviewer examined 33
+prefix turns and 1,400 direct exact secant configurations. The geometry
+reviewer checked 6,000 floating arrangements, including 5,146 separator
+turns, 7,140 prefix circles, and 1,343 unused witnesses, with no reported
+violation. Floating checks remain tolerance-dependent evidence.
+
+\newpage
+\section*{Implementation findings and reproducibility}
+The sparse prototype uses float64 and unjoggled SciPy/Qhull. It constructs
+only hull-selected crossings and boundary incidences, uses binary searches
+for polygon clipping, and runs Dijkstra. It never falls back to a dense
+arrangement. It returns \file{certified=False} and raises an explicit
+numerical-degeneracy exception when its checks detect ambiguity.
+
+\textbf{Bug found.} On the exact corpus, normalization rounded 21
+near-parallel inputs to indistinguishable directions; an early exit then
+incorrectly reported disconnectedness. The prototype now rejects these
+inputs. A related tolerance-only shared-road exit was also tightened.
+The retained initial failure file documents the original errors.
+After the repairs, all 442 accepted corpus cases passed the distance and
+path checks; 258 were rejected. The maximum relative distance discrepancy
+was $6.98\times10^{-10}$. The largest absolute discrepancy was approximately
+$0.00857$ on a large-length input. These are numerical agreements, not
+exact certificates.
+
+At 4,096 input roads, one recorded scaling input produced 6,033 graph
+vertices, 9,185 edges, and 14,350 explicit line intersections. This supports
+that the prototype is actually sparse on that input. Qhull internals are
+not instrumented, and these counts do not prove the deterministic
+asymptotic bound. Its tolerance checks are conservative but incomplete;
+accepted answers are still uncertified.
+
+\textbf{Reproduce from the repository root.} The exact checks require Python's
+standard library; the numerical scripts additionally require NumPy/SciPy.
+\begin{verbatim}
+python3 research/verification_independent_exact.py 700
+python3 research/verification_symbolic_limits.py
+python3 research/referee_secant_check.py
+python3 research/verification_compare_fast.py
+python3 research/verification_sparse_fast.py --scaling
+\end{verbatim}
+The first command rebuilds the corpus used by the fourth. Separate reviewer
+reports, machine-readable results, and the earlier failed numerical results
+are retained under \file{research/}.
+The revised proof source is \file{paper/line_arrangement_hull_proof.tex};
+its predicate appendix is \file{paper/verification_predicate_contract.tex}.
+Compile with \file{pdflatex} from the repository root.
+
+\section*{Literature status and next verification gates}
+The bounded literature audit found established no-return and exterior-cell
+lemmas, exact line-portion simplifications, and sparse approximation graphs.
+It did not identify an equivalent exact hull-edge preservation theorem.
+This does not establish novelty or current open-problem status. The 1997
+open-problem page is stale on the two-pencil special case. A directly
+relevant 2020 UBC thesis, \emph{Shortest paths in line arrangements}, was
+identified from university metadata; its full text could not be reviewed.
+
+The next substantive gates are an independent human computational-geometry
+review of the revised proof, inspection of the missing thesis and relevant
+full-text predecessors, and an exact implementation of the deterministic
+symbolic construction. Formalization can begin with the no-return,
+record, and first-secant lemmas. No outside person has been contacted and
+no publication or priority announcement has been made.
+
+\small Primary links and detailed scope are in
+\file{research/referee_literature_20261009.txt}. Key originals:
+\href{https://www.cccg.ca/proceedings/2003/17.pdf}{Kavitha--Varadarajan (2003)},
+\href{https://doi.org/10.1145/359423.359430}{Preparata--Hong (1977)},
+and \href{https://www.cs.ubc.ca/cs-theses/cs-theses-2020}{UBC's 2020 thesis catalogue}.
+\end{document}

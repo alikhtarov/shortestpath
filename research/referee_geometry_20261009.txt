@@ -1,0 +1,534 @@
+INDEPENDENT ADVERSARIAL GEOMETRIC REFEREE REPORT
+Date: 9 October 2026
+Manuscript: line_arrangement_hull_proof.tex
+Scope: generic geometric argument, especially numbered Lemmas 2--7.
+
+AUDIT CONDITIONS AND OVERALL VERDICT
+
+I read only the candidate manuscript supplied for this audit. I did not
+read its advertised experimental scripts, prior research notes, earlier
+reviews, or the cited paper. I did not assume correctness or novelty. I
+independently reconstructed the orientation calculations and inequalities
+and wrote a new falsification search from scratch.
+
+I found no fatal error, concrete counterexample, circular dependency, or
+uncovered geometric case in Lemmas 2--7 under the stated generic
+assumptions. The generic hull-edge assertion survives this audit. This
+verdict rests on the derivations below, not merely on the absence of an
+experimental counterexample. In particular, the first-secant argument
+does cover unused secants, nonseparating secants, and intervening visits
+to nonseparating roads.
+
+The manuscript should make several short justifications more explicit:
+the reversed endpoint conditions in Lemma 3; the strict side conditions
+in Lemma 4; the angle difference needed for the sine sign in Lemma 6;
+and the fact that the secant shortcut remains on the exterior branch of
+F. These are fixable exposition gaps: each follows from hypotheses
+already present, and I give the missing calculation below. A preliminary
+existence statement for a shortest finite road path would also improve
+the formal foundation.
+
+I do not certify novelty. I also do not purport to have independently
+verified every implementation/model claim in the symbolic perturbation
+and computational complexity sections. I include one fixable limit
+justification from that section at the end.
+
+NUMBERING
+
+Because the main theorem is numbered 1, the relevant lemmas are:
+  Lemma 2: No return.
+  Lemma 3: Two-road shortcut.
+  Lemma 4: Global record dichotomy.
+  Lemma 5: Prefix localization.
+  Lemma 6: No later secant.
+  Lemma 7: Prefix lower hull.
+
+LEMMA 2 -- NO RETURN
+Verdict: Correct, subject only to standard preliminary existence facts.
+
+Let two parameter values correspond to points A,B on the same input
+line. If the intervening path leaves the line, its Euclidean length is
+strictly greater than |A-B|. Equality in the Euclidean triangle inequality
+for a rectifiable curve requires an ordered traversal of the straight
+segment AB. Therefore the available road segment AB is a strictly
+shorter replacement whenever the intervening path leaves the line. This
+argument applies to unused crossings as well as to positive road pieces.
+
+After this observation, backtracking within a contact interval is also
+impossible on a shortest path. A separator's contacts form one interval;
+the path is on the S side before that interval and on the T side after
+it, because those are the sides of its endpoints and another side change
+would require another contact. For a nonseparator, an excursion outside
+the common terminal halfplane requires two separated contacts, or a
+terminal contact and a later/earlier separated contact. Both are excluded.
+
+I checked the possible special roles of roads through S or T. They cause
+no exception. A road through both is already handled separately. For a
+road through exactly one terminal, leaving its terminal-containing side
+and subsequently reaching the other terminal would still require the
+forbidden second contact.
+
+Suggested formal addition: establish existence before referring to a
+shortest path. For a finite feasible distance, a minimizing sequence of
+bounded-length curves stays in a compact ball; constant-speed
+parametrization and Arzela--Ascoli give a limit in the closed union of
+the finitely many roads, and length is lower semicontinuous. The no-return
+argument then implies finitely many positive road pieces. Alternatively,
+one can first use the finite graph of all intersections and terminals.
+This omission is fixable and does not undermine the geometric lemmas.
+
+LEMMA 3 -- TWO-ROAD SHORTCUT
+Verdict: Correct. The reverse-order wording should be made explicit.
+
+Put d=psi-phi in (0,pi), and let Z=f intersect g. Since
+g dot Jf = sin(d)>0, X on the negative side of g forces travel X->Z
+in direction u=Jf. Since f dot (-Jg)=sin(d)>0, Y on the positive side
+of f forces travel Z->Y in direction v=-Jg. The two pieces consequently
+have nonnegative lengths and
+
+  u dot v = -cos(d),
+  w = (u+v)/(1-cos(d)),
+  w dot u = w dot v = 1.
+
+Thus their total length is exactly w dot (Y-X).
+
+Rotate so that the midpoint normal is (1,0), and write delta=d/2.
+Then f=(cos(delta),-sin(delta)), g=(cos(delta),sin(delta)), and
+
+  w=(1/sin(delta),0),
+  w dot Jn(theta)=-sin(theta)/sin(delta).
+
+For theta in [-delta,delta], with delta<pi/2, its absolute value is at
+most one and is strictly less than one in the interior. This controls
+both orientations of travel along each supporting road. Summing the
+inequality over any competing road path gives the proposed shortcut
+bound, strictly when a positive piece has an interior direction. There
+is no missing monotonicity assumption on the competing path.
+
+For the reverse-order version the exact endpoint hypotheses are:
+  X lies on g and is strictly on the negative side of f;
+  Y lies on f and is strictly on the positive side of g.
+The travel directions are then -Jg followed by Jf, and the same w works.
+The manuscript's phrase "the same endpoint signs" is understandable
+in this intended sense but, literally, the endpoint road names have
+changed. Stating these two conditions removes any ambiguity. Every later
+use in the manuscript has precisely the correct reversed conditions.
+
+LEMMA 4 -- GLOBAL RECORD DICHOTOMY
+Verdict: Correct; no orientation error found.
+
+I checked this lemma using contacts with every road, not just the positive
+support sequence. That distinction is essential and the manuscript makes
+it correctly.
+
+Suppose both record statements fail. Let X be the last outside-direction
+contact before Z and Y the first outside-direction contact after Z.
+For an outside road used for positive length, taking the indicated end
+of its contact interval makes these choices legitimate. The finite
+number of roads, connectedness of contact intervals, and absence of
+triple concurrency ensure that neither outside contact is Z. Every
+positive support between X and Y is an inside-direction road.
+
+Orient f at X so its future side is positive, and g at Y so its past
+side is negative. No return yields
+
+  f dot (Y-X)>0 and g dot (Y-X)>0.
+
+The corresponding separator inequalities can be made explicit as
+
+  n_b dot X <= h_b < n_b dot Y,
+  n_a dot X < h_a <= n_a dot Y.
+
+Here b's contact interval ends at Z, and a's starts at Z. Hence the two
+additional dot products are also strictly positive. All four normals
+therefore belong to the open semicircle centered on Y-X.
+
+There is no wraparound error in retaining beta<alpha in that semicircle.
+The oriented separator normals already have angular separation less
+than pi. Any open semicircle containing both must include their shorter
+arc, so unwrapping in the new semicircle preserves that arc and order.
+Since f and g have outside *unoriented* directions, their chosen normals
+cannot fall in [beta,alpha].
+
+The three cases are exhaustive and each has valid endpoint signs:
+
+1. ang(f)<beta. Apply Lemma 3 to X->Z on endpoint roads f,a.
+   X is negative for a, Z is positive for f, and the positive incoming
+   b piece is an interior direction. All supports on this subpath lie
+   between f and a. The shortcut is strict.
+
+2. ang(g)>alpha. Apply Lemma 3 to Z->Y on endpoint roads b,g.
+   Z is negative for g, Y is positive for b, and the positive outgoing
+   a piece is an interior direction. Again the shortcut is strict.
+
+3. Neither previous condition holds. Then
+   ang(g)<beta<alpha<ang(f).
+   Apply the explicitly reversed version of Lemma 3 to X->Y on f,g.
+   X is negative for g and Y is positive for f. The inside directions
+   are strict interior directions of the larger interval.
+
+These arguments remain valid when f or g is nonseparating, or only
+crossed without positive use. No endpoint sign needed by the shortcut
+depends on those roads being separators.
+
+UNNUMBERED CIRCLE CONSTRUCTION BEFORE LEMMA 5
+Verdict: Correct; the direction of the minimum is correct.
+
+Let the normal interval have midpoint n_0 and half-width delta in
+(0,pi/2). Then
+
+  B=2 cos(delta) n_0,
+  C_0=2 cos(delta)^2.
+
+An earlier road distinct from b,a has an interior representative normal
+n_i at angular displacement gamma with |gamma|<delta. Therefore
+
+  Q_i=2 cos(delta)[cos(delta)-cos(gamma)]<0.
+
+At its earlier contact X, n_b dot X<=h_b and n_a dot X<h_a.
+An interior normal is a strictly positive linear combination of n_b,n_a,
+so n_i dot Z>h_i. Thus tau_i<0, exactly as asserted.
+
+With tau_q=min tau_i,
+
+  H(n_i)=n_i dot Z-tau_q Q_i,
+  h_i-H(n_i)=(tau_q-tau_i)Q_i>=0.
+
+Because both factors on the right are nonpositive, choosing the minimum,
+rather than the maximum, is essential and is correct. The three roads
+q,b,a have equations n dot x=n dot O+R and hence are tangent with the
+displayed outward normal. Every earlier road lies outside the open disk.
+An extra equality would give four distinct signed lifts on the same
+affine plane. The manuscript's sign-inclusive genericity assumption
+therefore supplies exactly the strictness needed later.
+
+The set M is nonempty: the initial terminal road is contacted before Z
+and cannot equal either strict separator b or a. Absence of parallelism
+ensures each M road's direction is strictly interior, rather than merely
+at an interval endpoint.
+
+In the normalized coordinates q:x=1, U=(1,s), the source side signs are
+
+  cos(beta)+s sin(beta)<=1,
+  cos(alpha)+s sin(alpha)<1.
+
+Since -pi<beta<0<alpha<pi, these give exactly
+
+  tan(beta/2)<=s<tan(alpha/2).
+
+There is no sign reversal missing in that range.
+
+LEMMA 5 -- PREFIX LOCALIZATION
+Verdict: Correct, including the unused-witness case.
+
+On a line at distance d>=1, with t measured from its perpendicular foot,
+
+  F(t)=sqrt(t^2+d^2-1).
+
+If d>1, |F'(t)|<1 everywhere; consequently the endpoint change in F
+over any positive segment is strictly less than that segment's length.
+For d=1, F=|t| is 1-Lipschitz, including at its nondifferentiable point.
+The entire actual U->Z subpath uses lines avoiding the open disk, so
+
+  length(U->Z)>=F(Z)-|s|.
+
+The tangent intersection Z has norm sec(delta), hence F(Z)=tan(delta).
+I independently checked both claimed competing route formulas. If
+y_b=tan(beta/2) and y_a=tan(alpha/2), then
+
+  length(q intersect b -> Z)=tan(delta)+y_b,
+  length(q intersect a -> Z)=tan(delta)-y_a.
+
+The established range y_b<=s<y_a implies
+
+  length(U -> q intersect b -> Z)=tan(delta)+s,
+  length(U -> q intersect a -> Z)=tan(delta)-s.
+
+Their minimum is exactly F(Z)-|s|. Since any subpath of a shortest path
+is itself shortest between its endpoints, the actual prefix attains the
+Lipschitz lower bound. A positive piece on any other earlier road would
+make it strictly larger, by strict externality and the preceding
+Lipschitz calculation. Hence only q,b,a could be positive supports.
+Road a has no contact before Z, leaving only q followed by b.
+
+If q was unused, the actual suffix from U cannot acquire a positive q
+piece; it must consist only of b up to Z. Thus U=q intersect b and
+s=tan(beta/2)<0. The availability of the unused road for comparison
+paths is entirely legitimate: U lies on that input road and is a source
+for the subproblem. No source perturbation is necessary.
+
+If q was used positively, comparison of the two routes gives s<=0.
+Choosing U away from q's tangency point excludes equality. No uniqueness
+of the original shortest path is needed: the strictness argument is
+about any particular shortest prefix that uses an external road.
+
+LEMMA 6 -- NO LATER SECANT
+Verdict: Correct. This is the most delicate lemma; both cases survive
+an independent calculation.
+
+First-contact setup:
+
+If e is the first secant contacted after Z, it was not contacted earlier:
+every earlier road avoids the open disk, and b,a are tangent. With e
+oriented from the past toward its first contact Y, all earlier points
+including U,Z are strictly on its negative side. Thus
+
+  m dot U<k=m dot Y,  m dot Z<k,  |k|<1.
+
+Every positive support before the first contact Y is nonsecant. The
+endpoint Y is outside the disk as well, since it is reached on such a
+support. Therefore F is defined on the actual prefix and
+
+  length(U->Y)>=F(Y)-F(U)=F(Y)+s.
+
+The three side statements used next follow separately:
+
+* q: Z is on its positive side, so no return gives Y_x>1.
+* b: its contact interval ends at Z, and the outgoing a segment enters
+  its positive side; hence n_b dot Y>1.
+* a: its separator crossing starts at Z; the point Y may still be on a,
+  but cannot be on its negative side. Hence n_a dot Y>=1.
+
+Together with the source inequalities, these imply that each of
+n_b,n_q,n_a,m has strictly positive dot product with Y-U. Their common
+open semicircle is therefore justified even if e is nonseparating.
+
+For an interior m=lambda n_b+mu n_a with lambda,mu>=0, its unit norm
+implies 1=|m|<=lambda+mu. The side inequalities at Y would give
+k>=lambda+mu>=1, impossible for a secant. Thus m's angle lies outside
+[beta,alpha] in the common semicircle.
+
+The angular bounds should be spelled out once here. Taking q's angle as
+zero and preserving beta<0<alpha, the common semicircle ensures
+-pi<theta<pi. In Case 2 it additionally ensures
+
+  0<theta-beta<pi,
+
+which is the reason sin(theta-beta)>0. Merely theta>alpha by itself
+would not imply that sine sign; the already-proved common semicircle
+does imply it. This is a clarification, not an added assumption.
+
+Case 1: theta<beta<0.
+
+At X=q intersect e=(1,y_0),
+
+  y_0=(k-cos(theta))/sin(theta).
+
+The strict past-side inequality and sin(theta)<0 yield y_0<s<0.
+Writing v=Jm, its x component is positive. Since Y_x>1, Y lies beyond
+X in direction v. The coordinate along that direction is
+
+  t_X=v dot X=(k cos(theta)-1)/sin(theta)>0.
+
+Both numerator and denominator are strictly negative. Also
+F(X)=|y_0|=-y_0>0. Thus X lies on the positive exterior branch of the
+secant, and moving toward increasing t cannot enter the disk. On this
+branch F=sqrt(t^2+k^2-1), and dF/dt=t/F>1. This proves
+
+  F(Y)>F(X)+|Y-X|.
+
+The available q,e route has length
+
+  s-y_0+|Y-X|=s+F(X)+|Y-X|<s+F(Y),
+
+strictly contradicting the lower bound on the actual prefix.
+
+Case 2: theta>alpha>0.
+
+Let d=theta-beta. The common semicircle gives d in (0,pi). The
+equation of e and m dot Z<k imply
+
+  X=b intersect e=Z+r Jn_b,
+  r=(k-m dot Z)/sin(d)>0.
+
+On b, the tangent coordinate at Z is Jn_b dot Z=tan(delta)>0.
+Therefore F increases at unit speed all the way from Z to X, and the
+q,b route to X has length F(X)+s.
+
+For v=-Jm, n_b dot v=sin(d)>0. Since n_b dot Y>1=n_b dot X,
+Y lies beyond X in direction v. At X,
+
+  t_X=v dot X=(1-k cos(d))/sin(d)>0.
+
+The numerator is positive because |k|<1. Moreover F(X)>F(Z)>0,
+so this is again the positive exterior branch. Increasing t stays
+outside the disk and makes F grow strictly faster than arclength.
+The route using q,b,e consequently has length
+
+  F(X)+s+|Y-X|<F(Y)+s,
+
+giving the second strict contradiction.
+
+An algebraic replacement for both derivative arguments:
+
+For c=1-k^2>0, t_Y=t_X+L with L>0, and
+F_X=sqrt(t_X^2-c), F_Y=sqrt(t_Y^2-c), one has t_X>F_X>=0 and
+
+  F_Y^2-(F_X+L)^2=2L(t_X-F_X)>0.
+
+Thus F_Y>F_X+L. This independently confirms the sign and strictness,
+including secants arbitrarily close to tangency. It also makes clear
+why the positive exterior branch is the relevant branch.
+
+Cases explicitly checked:
+
+* e can be merely crossed and never used. The shortcut is nevertheless
+  feasible because e is an input road through Y.
+* e need not separate S,T. Only its actual earlier side is used.
+* Y can lie on the outgoing a segment, so n_a dot Y=1 is permitted.
+* There can be arbitrarily many intervening boundary-road visits.
+  First-secant selection makes all their positive supports nonsecant,
+  which is all the F lower bound requires.
+* The shortcuts may leave P. They remain feasible in the original
+  union, and a strictly shorter feasible curve is enough for the
+  contradiction. There is no circular use of confinement to P.
+
+LEMMA 7 -- PREFIX LOWER HULL
+Verdict: Correct. The exterior-normal lower bound is valid.
+
+For a previously contacted separator the construction already gives
+h_i>=H(n_i). For an uncontacted separator, separation of S and T and
+continuity imply n_i dot Z<h_i. If its angle is interior to the b,a
+interval, Q_i<0 and tau_q<0 give
+
+  n_i dot Z-H(n_i)=tau_q Q_i>0.
+
+This proves strict inequality above the plane in the interior case.
+
+For the outside case, let phi be the angle from midpoint normal n_0.
+The fact that ALL separator normals have positive dot product with
+T-S gives a common open semicircle. If i is outside the shorter b,a
+interval, this yields
+
+  delta<|phi|<pi-delta.
+
+The upper bound is not an additional assumption: if phi>delta, the
+span from -delta to phi must be less than pi; the negative case is
+symmetric. Meanwhile the tangent-circle construction gives
+
+  Z-O=(R/cos(delta)) n_0,
+  n_i dot (Z-O)=R cos(phi)/cos(delta)>-R.
+
+If h_i<H(n_i), combining this strict bound with the uncontacted sign
+gives
+
+  n_i dot O-R < n_i dot Z < h_i < n_i dot O+R.
+
+So the full road is indeed a secant of the open disk. It must be
+contacted later because it is a separator, contradicting Lemma 6.
+There is no unsupported inference that every outside line below the
+plane is a secant: the uncontacted sign and common-semicircle estimate
+are both used, and are both available.
+
+The hull-edge conclusion also follows, not merely a common-face claim.
+The plane z=H(n) supports the separator lifts from below and contains
+p_b,p_a. Each lift is a hull vertex because its projection is a distinct
+point of the unit circle: a horizontal functional with that point's
+normal uniquely exposes it among the projected points. If there are
+at least four lifts, the genericity assumption gives full dimension
+and permits at most three vertices on the supporting plane. Its face
+is consequently an edge or a triangle, so p_b p_a is a hull edge in
+either case. Cases of at most three lifts are explicitly retained.
+
+SUFFIX RECORDS AND DEPENDENCIES
+
+Reversal negates both n_i and h_i. The original unoriented direction
+interval becomes the corresponding interval for the negated normals;
+the suffix record becomes a prefix record after reversal (and the same
+optional reflection). A lower supporting plane for -p_i gives an upper
+supporting plane for p_i. Central inversion preserves edges. Therefore
+the prefix result applies to every suffix record as claimed.
+
+The dependency chain is acyclic:
+
+  no return -> two-road shortcut/record dichotomy;
+  record + earlier signs -> circle;
+  circle + external-line Lipschitz bound -> prefix localization;
+  localization + first-contact signs -> no later secant;
+  no later secant + separator semicircle -> lower hull;
+  reversal + record dichotomy -> all C--C turns are hull edges.
+
+In particular, neither the circle construction nor the first-secant
+lemma presupposes the hull conclusion. Confinement to P is available
+from no return, but the central shortcut proofs do not rely on any
+unproved graph restriction.
+
+INDEPENDENT FALSIFICATION SEARCH
+
+I wrote a new script, without importing or reading any manuscript helper:
+
+  research/
+  referee_geometry_independent_check_20261009.py
+
+It generated 6,000 arrangements with S=(0,0), T=(1,0), separate terminal
+roads, 3--23 strict separating roads, and 0--9 extra nonseparating roads.
+Normal angles were sampled throughout (-1.50,1.50) radians. Extra offsets
+used a logarithmic range on either side of the terminal segment. The
+actual full arrangement graph included all pairwise intersections, plus
+S and T, with consecutive points joined on each road. Ordinary Dijkstra
+then supplied a shortest path in that complete graph.
+
+For every genuine C--C turn on the returned path, the script checked the
+record dichotomy using every contacted road, including unused crossing
+roads. It independently built the 3D hull and checked that the turn pair
+was a hull edge. In both temporal orientations it constructed every
+eligible prefix circle, checked every later contacted line for secancy,
+and checked every separating lift against the proposed support plane.
+
+Results:
+  Arrangements completed:                 6,000
+  Genuine C--C turns checked:              5,146
+  Record dichotomy successes:             5,146
+  Prefix circles checked:                 7,140
+  Circles with unused minimizing witness: 1,343
+  Later-road secancy checks:             68,082
+  Separator support-plane checks:        92,699
+  Counterexamples:                           0
+
+After excluding the designated tangent roads, the smallest recorded
+normalized margins were approximately 3.18e-5 for nonsecancy and 6.08e-6
+for the support-plane inequalities. Thus the tested inequalities were
+not merely passing at the search's 1e-7 negative-margin tolerance.
+
+This search used floating-point arithmetic and SciPy's hull construction.
+It is a falsification experiment, not a certificate, not an exhaustive
+search, and not evidence about every shortest path in tied cases. The
+written proof audit above is what addresses ties and exact inequalities.
+
+OTHER FIXABLE POINTS OBSERVED IN THE MANUSCRIPT
+
+1. "The interior of the segment ST, which lies in int P" should be
+   phrased as "the relative interior of ST lies in int P." The terminals
+   themselves are on boundary roads and need not lie in int P. The
+   intended port argument is correct: for every nonseparator, every
+   point of the open terminal segment is strictly in the selected
+   halfplane, and a strict separator crosses that open segment.
+
+2. In the finite graph limit section, boundedness alone does not imply
+   that each vertex has a unique limit. In this construction it does
+   have one: each retained intersection is rational in epsilon after
+   the specified monomial substitution. A bounded rational function
+   near epsilon=0 has a finite limit. Adding that sentence repairs the
+   inference without changing the method. This observation is outside
+   the principal generic-geometry scope of this report.
+
+3. The continuity proof should say to first choose a sequence realizing
+   liminf before extracting its uniformly convergent subsequence. This
+   is the standard formal way to turn its compactness argument into
+   the stated lower bound. Again this is a small formal clarification.
+
+FINAL REFEREE ASSESSMENT
+
+Fatal errors found in Lemmas 2--7: none.
+Concrete counterexamples found: none.
+Missing generic geometric case found: none.
+Circular dependence found: none.
+Fixable foundation/exposition issues: those listed above.
+
+On the generic geometry specifically, I would not reject the manuscript
+on the basis of the inspected proof. The proposed hull-edge theorem has
+a coherent and, in this audit, valid proof under its stated generic
+assumptions. A separate review of the full symbolic perturbation scheme,
+the exact computation model, the asymptotic implementation, and novelty
+would still be appropriate before treating the general algorithmic claim
+as an established result.

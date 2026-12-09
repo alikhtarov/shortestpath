@@ -1,0 +1,13 @@
+{
+  "seed": 2026100913,
+  "attempts": 500,
+  "comparisons": 500,
+  "constructed": 100,
+  "construction_limit_hits": 0,
+  "max_roads": 24,
+  "max_vertices": 67,
+  "max_hull_pairs": 48,
+  "full_path_cc_bends": 387,
+  "seconds": 15.813745021820068,
+  "status": "All sparse/full exact distances agree; finite audit, not a proof"
+}

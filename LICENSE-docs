@@ -1,0 +1,21 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Anton Likhtarov
+
+The manuscript, verification report, documentation and written reports in this
+repository are licensed under the Creative Commons Attribution 4.0
+International License. This covers:
+
+  - paper/            (LaTeX sources and PDFs)
+  - docs/
+  - README.md and CONTRIBUTING.md
+  - the written reports and notes in research/ (*.txt, *.md)
+
+You may share and adapt this material for any purpose, provided you give
+appropriate credit, link to the license, and indicate if changes were made.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by/4.0/
+
+Source code, scripts, tests, examples and data files are licensed separately
+under the MIT License; see LICENSE.

@@ -1,0 +1,670 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Shortest paths on line arrangements}
+\fancyhead[R]{Revised working proof}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\orient}{\operatorname{orient}}
+\DeclareMathOperator{\interior}{int}
+\setlist{itemsep=3pt,topsep=5pt}
+\title{A proposed $O(N\log N)$ algorithm for shortest paths on line arrangements}
+\author{Anton Likhtarov}
+\date{9 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a proposed proof that an exact shortest path on the union of $N$
+Euclidean lines can be found in $O(N\log N)$ time and $O(N)$ space, in the
+usual exact-real geometric model. For generic inputs, every turn between
+two lines strictly separating the terminals corresponds to an edge of one
+three-dimensional convex hull. The other necessary vertices lie on a
+convex polygon of linear complexity. The key argument constructs a circle
+at a turn and excludes the first subsequent contact with any secant of that
+circle, including nonseparating lines. Symbolic perturbation determines
+the graph topology for degenerate inputs; ordinary, unperturbed lengths
+are then used in the limiting graph.
+
+This is a complete proposed proof, revised after separate AI reviews of
+its geometry, secant argument, and complexity. Those reviews are not
+independent human expert review or formal verification. The accompanying
+exact-arithmetic experiments are checks, not a substitute for the
+arguments below. No priority claim is made.
+\end{abstract}
+
+\section{Problem, model, and the graph theorem}
+An input road is an entire line. A feasible path is a rectifiable continuous
+path in the union of the input roads, with Euclidean length. The terminals
+$S,T$ belong to that union. Coincident roads are identified. A road in $C$
+\emph{strictly separates} $S,T$; orient its unit normal so that
+\[
+ \ell_i=\{x:n_i\cdot x=h_i\},\qquad
+ n_i\cdot S<h_i<n_i\cdot T,\qquad \|n_i\|=1.
+\]
+Let $E$ contain all other roads, including roads incident to a terminal.
+If one road contains both terminals, the answer is $\|T-S\|$.
+Otherwise every road in $E$ has a unique closed halfplane containing both
+terminals. Let $P$ be the intersection of these halfplanes.
+
+Initially assume that no two roads are parallel, no three are concurrent,
+each terminal is incident to just one road, and no four lifts
+$(n_{ix},n_{iy},h_i)$ of distinct roads are coplanar, for any choices of the
+signs of their unit normals. Call these the \emph{generic assumptions}.
+They do not require unique shortest paths. Section~\ref{sec:degenerate}
+removes all these assumptions.
+
+\begin{theorem}[Generic hull graph]\label{thm:graph}
+Under the generic assumptions, put
+\[
+ K=\conv\{p_i:i\in C\},\qquad p_i=(n_{ix},n_{iy},h_i)\in\R^3.
+\]
+Every genuine turn between roads $i,j\in C$ of any shortest $S$--$T$ path
+corresponds to an edge $p_ip_j$ of $K$. A graph consisting of the boundary
+of $P$, the clipped roads in $C$, and interchange vertices only at hull-edge
+intersections and boundary contacts preserves the $S$--$T$ distance and has
+$O(N)$ size.
+\end{theorem}
+
+For $|C|\leq3$ retain all pairs. Unbounded $P$ will be made bounded by four
+harmless auxiliary roads. The model counts exact real arithmetic, square
+roots, and comparisons of accumulated Euclidean lengths as unit-cost
+operations. Thus the time bound is not a polynomial bit-complexity claim
+for comparing sums of radicals; space counts real-number and index words.
+
+For completeness, a shortest finite road path exists whenever the
+terminals are connected. Consider the ordinary arrangement graph whose
+vertices are all distinct intersections and the terminals, with edges
+between consecutive vertices on each road. It is finite. An excursion
+along an unbounded tail must return to its attachment and can be removed;
+between successive graph vertices a path can be straightened along its
+road. Removing loops leaves a graph path of no greater length. The
+minimum over the finitely many simple graph paths is therefore attained.
+This is an existence argument only: the fast algorithm never builds this
+quadratic graph.
+
+\section{No return and an angular record lemma}
+Write $J(x,y)=(-y,x)$ and $n(\theta)=(\cos\theta,\sin\theta)$.
+
+\begin{lemma}[No return]\label{lem:return}
+On a shortest path, all contacts with any input road form a connected
+interval in path order. Every road in $C$ is crossed from its $S$ side to
+its $T$ side. The path lies in $P$.
+\end{lemma}
+\begin{proof}
+If two contacts enclose a detour off a road, replacing that detour by the
+straight segment on the road strictly decreases length. A reversal or loop
+along the road also decreases length when removed. The crossing assertion
+follows because the endpoints are on opposite sides. Leaving the
+terminal-containing halfplane of an $E$ road would require two separated
+contacts with it, including a terminal contact when appropriate.
+\end{proof}
+
+A \emph{contact} includes a crossing of an unused road. For $b,a\in C$,
+their oriented normal angles lie in the common open semicircle
+$n\cdot(T-S)>0$. Their interval $I=[\beta,\alpha]$, with $\beta<\alpha$,
+therefore has width less than $\pi$. An unoriented road has its direction
+in $I$ if one of its two unit normals has angle in $I$.
+
+\begin{lemma}[Two-road shortcut]\label{lem:two}
+Let $f,g$ be oriented normals with angles $\phi<\psi<\phi+\pi$. If $X$
+lies on road $f$, $Y$ on road $g$, $X$ is on the negative side of $g$,
+and $Y$ on the positive side of $f$, the route through $f\cap g$ has
+length $w\cdot(Y-X)$, where
+\[
+ u=Jf,\quad v=-Jg,\qquad w=\frac{u+v}{1+u\cdot v}.
+\]
+For $\phi\leq\theta\leq\psi$, $|w\cdot Jn(\theta)|\leq1$, strictly
+when $\phi<\theta<\psi$. Consequently the two-road route strictly
+shortens any $X$--$Y$ road path with all supporting directions in this
+interval and a positive piece on an interior direction. The same holds
+in reverse angular order: $X$ is then on $g$ and on the negative side
+of $f$, while $Y$ is on $f$ and on the positive side of $g$.
+\end{lemma}
+\begin{proof}
+The endpoint signs make the two travel directions $u,v$ with positive
+lengths. Both have scalar product one with $w$. Rotating the midpoint
+angle to zero, the displayed inequality is
+$|\sin\theta|/\sin((\psi-\phi)/2)\leq1$. Summing scalar products along
+the competing path proves the claim. In reverse order the two directions
+are $-Jg,Jf$, with the same $w$ and the reversed-order endpoint signs
+just stated.
+\end{proof}
+
+\begin{lemma}[Global record dichotomy]\label{lem:record}
+At every genuine $C$--$C$ turn $Z$ with normal interval $I$, at least one
+of the following holds:
+\begin{enumerate}[label=(\roman*)]
+\item every road contacted strictly before $Z$ has its direction in $I$;
+\item every road contacted strictly after $Z$ has its direction in $I$.
+\end{enumerate}
+Call these a prefix record and a suffix record, respectively.
+\end{lemma}
+\begin{proof}
+Reflect the plane if needed so that the incoming road $b$ has angle
+$\beta$ and the outgoing road $a$ has angle $\alpha>\beta$. If both
+statements fail, take the last outside-direction contact $X$ before $Z$
+and the first one $Y$ after $Z$, on roads $f,g$. For a used road take
+the last or first point of its contact interval, as appropriate. All
+positive supports between $X,Y$ have directions in $I$.
+
+Orient $f$ toward the future after $X$, and $g$ from the past toward its
+first contact. No return gives
+\[
+ f\cdot(Y-X)>0,\quad g\cdot(Y-X)>0,\quad
+ n_b\cdot(Y-X)>0,\quad n_a\cdot(Y-X)>0.
+\]
+Thus these four normals are in one open semicircle. Unwrap their angles
+there. Each of $f,g$ is outside $[\beta,\alpha]$. If $\ang f<\beta$,
+use Lemma~\ref{lem:two} with $f,a$ on $X$--$Z$; the positive $b$ piece
+makes the shortcut strict. If $\ang g>\alpha$, use $b,g$ on $Z$--$Y$.
+In the remaining case
+\[
+ \ang g<\beta<\alpha<\ang f,
+\]
+use $f,g$ on $X$--$Y$ in reverse angular order. All endpoint signs are
+the no-return signs. Each case strictly shortens the path.
+\end{proof}
+
+\section{A circle determined by all earlier contacts}
+Fix a prefix-record turn $Z=b\cap a$, with incoming normal below the
+outgoing one. Let $M$ be all roads contacted before $Z$ other than $b,a$.
+This set is nonempty: $b$ is a strict separator and therefore cannot
+contain $S$. Orient each road in $M$ with its normal strictly between
+$n_b,n_a$. For a contact $X$ before $Z$, $n_b\cdot X\leq h_b$ and
+$n_a\cdot X<h_a$. An interior normal is a positive linear combination
+of $n_b,n_a$, so $n_i\cdot Z>h_i$ for every $i\in M$.
+
+Put
+\[
+ B=n_b+n_a,\qquad C_0=1+n_b\cdot n_a,
+ \qquad Q_i=C_0-n_i\cdot B<0,
+\]
+and define
+\[
+ \tau_i=\frac{n_i\cdot Z-h_i}{Q_i}<0.
+\]
+Choose $q\in M$ minimizing $\tau_i$, and set
+\begin{equation}\label{eq:circle}
+ O=Z+\tau_qB,\qquad R=-\tau_q C_0>0,
+ \qquad H(n)=n\cdot O+R.
+\end{equation}
+The roads $q,b,a$ are tangent to the disk $D=\overline B(O,R)$, with
+the displayed oriented normals pointing from its center to its supporting
+lines. For all $i\in M$,
+\begin{equation}\label{eq:past}
+ h_i-H(n_i)=(\tau_q-\tau_i)Q_i\geq0.
+\end{equation}
+Thus every road contacted before $Z$ avoids the open disk. Under the
+generic assumptions the inequality is strict except for $i=q$, because
+any additional equality would make four signed lifts coplanar.
+
+Cut the path at a point $U$ on $q$. If $q$ is used positively, take $U$
+in the interior of its used segment and not at its circle tangency point.
+If it is unused, take its actual contact $U$ on the path. The suffix
+starting at $U$ is shortest, even in the unused case: $q$ is an available
+input road through its new source. No perturbation of this source is
+needed.
+
+Translate, rotate, and scale so that $O=0$, $R=1$, and $q$ is $x=1$.
+Write
+\[
+ U=(1,s),\qquad \beta<0<\alpha,\quad \alpha-\beta<\pi,
+ \qquad \delta=(\alpha-\beta)/2.
+\]
+The source signs give
+\begin{equation}\label{eq:srange}
+ \tan(\beta/2)\leq s<\tan(\alpha/2).
+\end{equation}
+The lower equality is possible only when $U\in b$.
+
+\begin{lemma}[Prefix localization]\label{lem:local}
+From $U$ to $Z$ the path uses only $q$ followed by $b$, allowing a zero
+$q$ piece when $q$ is unused. Moreover $s<0$, and its length is
+$F(Z)+s$, where
+\[
+ F(x)=\sqrt{\|x\|^2-1}.
+\]
+\end{lemma}
+\begin{proof}
+On a line at distance $d\geq1$ from the origin, an arclength coordinate
+$t$ gives $F=\sqrt{t^2+d^2-1}$. Hence $F$ is 1-Lipschitz on that line;
+it is strictly so on any positive segment when $d>1$. All supports
+before $Z$ avoid the disk, so
+\[
+ \len(\gamma[U,Z])\geq F(Z)-F(U)=F(Z)-|s|.
+\]
+Here $F(Z)=\tan\delta$. On $b$, the coordinate along $Jn_b$ is
+$-\tan(\beta/2)>0$ at $q\cap b$ and $\tan\delta$ at $Z$,
+in that increasing order. On $a$, use the direction $-Jn_a$: the
+corresponding coordinates are $\tan(\alpha/2)$ and $\tan\delta$.
+Thus,
+using~\eqref{eq:srange}, the two
+available routes through $q\cap b$ and $q\cap a$ have lengths
+\begin{equation}\label{eq:routes}
+ \len(U\to q\cap b\to Z)=F(Z)+s,\qquad
+ \len(U\to q\cap a\to Z)=F(Z)-s.
+\end{equation}
+Their minimum attains the lower bound. If the shortest prefix had a
+positive piece on any road other than $q,b,a$, inequality~\eqref{eq:past}
+and genericity would make the Lipschitz bound strict, a contradiction.
+Road $a$ is not contacted before $Z$. No return therefore leaves only
+$q,b$, or only $b$ if $q$ was unused. In the latter case $U=q\cap b$
+and $s=\tan(\beta/2)<0$. In the former case the first formula in
+\eqref{eq:routes} must be no greater than the second, so $s\leq0$;
+the choice away from tangency makes this strict.
+\end{proof}
+
+\section{The first-secant shortcut}
+This is the step that also covers later nonseparating roads and arbitrarily
+many visits to the boundary of $P$.
+
+\begin{lemma}[No later secant]\label{lem:secant}
+No input road whose full line meets the open disk constructed in
+\eqref{eq:circle} can be contacted after $Z$ on the shortest path.
+\end{lemma}
+\begin{proof}
+Work in the normalized coordinates above. Suppose that $e$ is the first
+such road contacted, at $Y$ after $Z$. Orient its equation as
+$m\cdot x=k$ from the past toward first contact, so
+\[
+ m\cdot U<k=m\cdot Y,\qquad m\cdot Z<k,\qquad |k|<1.
+\]
+Every support of $\gamma[U,Y]$ avoids the open disk. Since $s<0$,
+\begin{equation}\label{eq:lowerbound}
+ \len(\gamma[U,Y])\geq F(Y)-F(U)=F(Y)+s.
+\end{equation}
+No return and the departure sides give
+\begin{equation}\label{eq:Ysigns}
+ Y_x>1,\qquad n_b\cdot Y>1,\qquad n_a\cdot Y\geq1.
+\end{equation}
+In particular the interior position of $n_q$ gives $Z_x>1$, and
+no return keeps the future on that side even when $q$ was unused.
+The normals $n_b,n_q=(1,0),n_a,m$ all have positive scalar product
+with $Y-U$, so they lie in a common open semicircle. If $m$ were between
+$n_b,n_a$, write $m=\lambda n_b+\mu n_a$, with $\lambda,\mu\geq0$.
+Unit lengths imply $\lambda+\mu\geq1$, and~\eqref{eq:Ysigns} gives
+$k=m\cdot Y\geq1$, a contradiction. Thus, with angles unwrapped in
+that semicircle, either $\theta=\ang m<\beta$ or $\theta>\alpha$.
+More precisely, $\alpha-\pi<\theta<\beta+\pi$. In particular
+$-\pi<\theta<\pi$; in Case 2 below, $0<\theta-\beta<\pi$.
+
+\paragraph{Case 1: $\theta<\beta<0$.}
+Let $X=q\cap e=(1,y_0)$. The inequality $m\cdot U<k$ and
+$\sin\theta<0$ imply $y_0<s<0$. Along $e$, $Y$ is beyond $X$ in
+direction $v=Jm$, because $Y_x>1$ and $v_x=-\sin\theta>0$.
+The coordinate of $X$ in this direction is
+\[
+ t_X=v\cdot X=\frac{k\cos\theta-1}{\sin\theta}>0.
+\]
+The point $X$ is strictly exterior to the disk, and its positive secant
+coordinate increases toward $Y$, keeping the entire segment on the same
+exterior branch. If $d=\|Y-X\|>0$, then
+\[
+ t_X^2-F(X)^2=1-k^2>0,\qquad
+ F(Y)^2-(F(X)+d)^2=2d(t_X-F(X))>0.
+\]
+Consequently $F(Y)>F(X)+\|Y-X\|$. The route $U\to X\to Y$
+on $q,e$ has length
+\[
+ (s-y_0)+\|Y-X\|=s+F(X)+\|Y-X\|<s+F(Y),
+\]
+contradicting~\eqref{eq:lowerbound}.
+
+\paragraph{Case 2: $\theta>\alpha>0$.}
+Let $X=b\cap e$. Since $m\cdot Z<k$ and
+$m\cdot Jn_b=\sin(\theta-\beta)>0$, this $X$ is strictly beyond
+$Z$ along $Jn_b$. The route $U\to q\cap b\to X$ has length
+$F(X)+s$: on the tangent $b$, beyond $Z$, $F$ increases exactly at unit
+speed. The inequality $n_b\cdot Y>1$ shows that $Y$ is beyond $X$
+along $v=-Jm$, because $n_b\cdot v=\sin(\theta-\beta)>0$. At $X$,
+\[
+ t_X=v\cdot X=\frac{1-k\cos(\theta-\beta)}{\sin(\theta-\beta)}>0.
+\]
+As in Case 1, $F$ increases strictly faster than arclength from $X$ to
+$Y$ on the secant. The route using $q,b,e$ therefore has length
+\[
+ F(X)+s+\|Y-X\|<F(Y)+s,
+\]
+again contradicting~\eqref{eq:lowerbound}.
+
+Both shortcuts use actual input roads. They may leave $P$; they are still
+feasible paths in the original union. The contradiction does not assume
+that $e$ is a separator, a positively used road, or the next support.
+\end{proof}
+
+\section{From the circle to convex-hull edges}
+\begin{lemma}[Prefix lower hull]\label{lem:lowerhull}
+At a prefix-record turn $Z=b\cap a$, the affine function $H$ in
+\eqref{eq:circle} satisfies $h_i\geq H(n_i)$ for every $i\in C$,
+with equality for $b,a$. Thus $p_bp_a$ is a lower-hull edge of $K$.
+\end{lemma}
+\begin{proof}
+An earlier-contacted separator is covered by~\eqref{eq:past}: its normal
+chosen inside the interval is its $S$-to-$T$ normal, since every vector
+in the positive cone of $n_b,n_a$ has positive scalar product with $T-S$.
+If a
+separator $i$ is not yet contacted and its normal lies between $n_b,n_a$,
+then $h_i>n_i\cdot Z>H(n_i)$, the second inequality following from
+$Q_i<0$ and $\tau_q<0$.
+
+It remains to consider an uncontacted separator whose normal is outside
+the interval. Let $n_0$ be the midpoint normal of $n_b,n_a$, and let
+$\varphi$ be its angle relative to $n_0$. The three separator normals
+lie in a common open semicircle, so
+\[
+ \delta<|\varphi|<\pi-\delta,
+ \qquad Z-O=\frac{R}{\cos\delta}n_0.
+\]
+It follows that $n_i\cdot(Z-O)>-R$. If $h_i<H(n_i)$, then
+\[
+ n_i\cdot O-R<n_i\cdot Z<h_i<n_i\cdot O+R.
+\]
+Thus this road cuts the open disk. It must be contacted later because it
+separates $S,T$, contradicting Lemma~\ref{lem:secant}.
+
+The plane $z=H(n)$ therefore supports all separator lifts from below
+and contains $p_b,p_a$. Genericity permits at most three lifts on this
+plane. Distinct unit normals lie in strictly convex position in their
+projection to the unit circle, so these lifts are vertices, and any
+pair on such a supporting face is a hull edge. Small-dimensional cases
+with at most three lifts were already included explicitly.
+\end{proof}
+
+Reverse a shortest path. Its separator lifts become $(-n_i,-h_i)$.
+Applying Lemma~\ref{lem:lowerhull} to a suffix record in reverse gives an
+upper-hull edge in the original lifts. Lemma~\ref{lem:record} now proves
+the hull-edge assertion of Theorem~\ref{thm:graph}.
+
+\section{Construction and complexity for generic inputs}\label{sec:algorithm}
+Normalize each nonzero road equation, choose the sign whose first nonzero
+normal coordinate is positive, and lexicographically sort the resulting
+coefficient triples to remove coincident roads. This takes $O(N\log N)$
+time and $O(N)$ space. Handle $S=T$ and a shared terminal road first.
+Then obtain a finite feasible route of length $U$ in $O(N)$ time. Choose
+a road through each terminal. If they meet, use that intersection; if
+they are distinct parallel roads, use any transverse input road between
+them. If none exists, all roads are parallel and the terminals are
+disconnected. The case of a shared terminal road was handled earlier.
+Thus in the remaining case $U>0$.
+
+Add the four sides of the square centered at $S$ with half-side $3U$ as
+auxiliary infinite roads, removing any coincident duplicates. Every point
+on these roads has distance at least $3U$ from $S$, so no shortest path
+of length at most $U$ reaches them. They make $P$ bounded without changing
+the answer. Remove coincident duplicates again after adding these roads
+and before assigning any perturbation variables. The final algorithm
+always applies Section~\ref{sec:degenerate} to all the augmented roads,
+even when the original roads were generic. The construction in this
+section is for an already generic bounded instance; no numerical choice
+of a generic box is required.
+
+Compute the halfplane intersection $P$ and the three-dimensional hull
+$K$. Retain the following vertices:
+\begin{enumerate}
+\item $S,T$ and the polygon vertices of $P$;
+\item the two boundary intersection points of each road in $C$;
+\item $\ell_i\cap\ell_j$ when $p_ip_j$ is an edge of $K$ and that
+      intersection lies in $P$.
+\end{enumerate}
+Along each clipped $C$ road and each active boundary road of $P$, join
+consecutive retained vertices by edges weighted with their Euclidean
+lengths. Crossing an unretained intersection does not permit switching
+roads in this abstract graph.
+
+There are $O(N)$ hull edges and polygon vertices. Each retained hull
+intersection contributes two road incidences, each port two, and each
+polygon vertex two; terminals contribute constant incidence under the
+generic assumptions. Thus both the graph and its incidence lists have
+$O(N)$ size. By no return, any shortest path lies in $P$. An $E$ road
+has no part in its interior, so its positive pieces follow the boundary.
+All $C$--$C$ turns are retained by the hull theorem. Such a path can
+therefore be followed in the graph. Conversely every graph walk is an
+actual road walk. Distances are equal.
+
+Use the polar-dual planar hull construction of
+Appendix~\ref{app:predicates} for $P$, and the deterministic
+Preparata--Hong divide-and-conquer algorithm
+for $K$~\cite{ph}. Each takes $O(N\log N)$ time and $O(N)$ space with
+reusable merge storage. Appendix~\ref{app:predicates} specifies their
+constant-arity rational predicates for symbolic use.
+A line intersects a convex polygon in $O(\log N)$
+query time after linear preprocessing: find the minimum and maximum of
+its normal projection by binary search in the cyclic edge-normal order,
+then locate the offset on the two monotone vertex chains by binary search.
+Each separator has two ports because it crosses the open segment
+$(S,T)$, which lies in $\interior P$. Store its clipped parameter
+interval; each proposed hull intersection can then be tested in $O(1)$
+time on one incident road. Sorting all incidence lists costs
+$O(N\log N)$ in total. Dijkstra's algorithm on the resulting graph takes
+$O(N\log N)$ time and $O(N)$ space. Its predecessor edges also recover
+a shortest path.
+
+\section{Parallel, concurrent, and other degenerate inputs}\label{sec:degenerate}
+Simply keeping every pair on a coplanar hull face would lose the linear
+bound. Using a numerical epsilon would not give an exact algorithm.
+Instead, use a symbolic generic perturbation only to determine a linear
+graph's topology, and then use the limiting, original coordinates for
+all edge weights.
+
+\subsection{A constant-cost symbolic predicate scheme}
+After coincident roads and the elementary cases above are handled,
+fix one source road $q$ and one target road $t$; they are distinct.
+Normalize each original road once. For each road introduce independent
+ordered positive infinitesimals $d_i,e_i$ and put
+\[
+ n_i'=R(d_i)n_i,\qquad h_i'=h_i+e_i,\qquad
+ R(d)=\frac{1}{1+d^2}
+ \begin{pmatrix}1-d^2&-2d\\2d&1-d^2\end{pmatrix}.
+\]
+These normals remain exactly unit. Take
+\[
+ S'=S+(h_q'-n_q'\cdot S)n_q',\qquad
+ T'=T+(h_t'-n_t'\cdot T)n_t',
+\]
+the projections onto the chosen perturbed terminal roads. Perturb the
+four bounding roads as well. All generic assumptions hold: their failures
+are nonzero bounded-degree polynomial conditions in these independent
+parameters. Independent offsets, for example, remove triple concurrency
+and coplanarity of any four distinct signed lifts. Independent rotations
+remove parallelism; an offset on any other road removes its incidence
+with either projected terminal.
+
+Classify each perturbed road by its signed evaluations at $S',T'$.
+Orient strict separators from the $S'$ side toward $T'$ and choose the
+terminal-containing halfplane for each other road. The prescribed
+incidences $S'\in q'$ and $T'\in t'$ are exact structural zeros; use the
+sign at the opposite terminal to orient those halfplanes. Build $C,E,P,K$
+anew from these decisions, allowing separator classification to change.
+
+Here and below ``symbolic'' has an explicit computational meaning. Choose
+the halfplane, convex-hull, polygon-query, and sorting implementations
+specified in Appendix~\ref{app:predicates}. Their predicates are signs
+of rational expressions in a constant number of input roads.
+Represent an intersection by its two road identifiers, not by a recursively
+expanded construction. Each predicate is rational in a constant number
+of perturbation variables, of bounded degree, with a bounded number of
+monomials; denominators can be sign-tested separately or cleared after
+their signs are known. Terminal expressions involve at most the two
+chosen terminal roads in addition. Thus its sign is the sign of its
+first nonzero monomial under the fixed infinitesimal order, computable
+with $O(1)$ exact-real operations and comparisons of variable identifiers.
+
+For a concrete interpretation, enumerate all perturbation variables as
+$z_1,\ldots,z_m$ and substitute $z_j=\varepsilon^{B^j}$, where the fixed
+integer $B$ exceeds the common degree bound for the construction
+predicates and the geometric and algorithm-specific genericity
+conditions. Distinct monomials
+then have distinct exponent sums. The smallest exponent with nonzero
+coefficient determines the sign for sufficiently small $\varepsilon>0$.
+One never constructs $B^j$: the constant-size exponent lists are compared
+lexicographically by their largest variable index. No symbolic comparisons
+of path lengths are performed. This scheme preserves the asymptotic
+construction bound of Section~\ref{sec:algorithm}.
+
+\subsection{Taking a finite graph limit}
+Let $G_\varepsilon$ be the generic graph for a sufficiently small positive
+realization of the perturbation. For each fixed input its topology is
+constant for all sufficiently small $\varepsilon$. Fix deterministic
+branch and tie rules: each of the finitely many predicates along the
+symbolic execution then has its eventual sign, so the same execution
+occurs throughout a sufficiently small interval. The box
+halfplanes keep every retained vertex in one fixed bounded region.
+
+Two distinct, originally parallel roads cannot define a retained vertex:
+from any bounded sequence of their perturbed intersections, compactness
+would give a convergent subsequence whose limit lies on both original
+roads, which is impossible. Hence every retained pair has nonparallel
+original roads. Continuity of the nonparallel intersection formula now
+gives its unique full limit, computed directly from those original
+equations. Terminal vertices have limits $S,T$. Candidate intersections
+are clipped symbolically before any original-coordinate evaluation.
+
+Keep the graph topology and replace each vertex by these limit coordinates,
+obtaining $G_0$. Its edges are segments on original roads or on the
+auxiliary box roads. Several vertices may now coincide and some edges
+have length zero; retaining them as separate labeled graph vertices is
+harmless. Compute the ordinary shortest path on $G_0$ with the original
+Euclidean lengths. This requires only $O(N)$ evaluations of bounded-size
+original-coordinate expressions before Dijkstra. Use strict relaxations
+and settled-vertex predecessors so zero-weight ties cannot create cycles
+in the recovered predecessor path.
+
+\begin{lemma}[Continuity of the optimum]\label{lem:continuity}
+The shortest-path distance $D_\varepsilon$ in the augmented perturbed
+arrangement, including the perturbed box roads,
+with terminals $S',T'$ converges to the original distance $D_0$ in the
+arrangement augmented by the distant box.
+\end{lemma}
+\begin{proof}
+For an upper bound, take an original shortest road sequence. Every genuine
+turn is between nonparallel roads, so continue its intersection points
+under perturbation. If its first road differs from $q$, connect $S'$ to
+that road by the nearby intersection with $q'$; its limit is $S$, since
+distinct roads through $S$ are nonparallel. Do the analogous operation
+at $T$. This gives perturbed paths whose lengths converge to $D_0$.
+
+For the lower bound, first choose a sequence $\varepsilon\downarrow0$
+along which the distances tend to their liminf. Shortest perturbed paths
+on this sequence have uniformly bounded lengths. Parameterize them on
+$[0,1]$ with constant speed, allowing
+a terminal pause if desired. They have a uniformly convergent subsequence
+by compactness and equicontinuity. Every limit point lies on an original
+road: there are finitely many continuously converging road equations.
+The limiting curve joins $S,T$ in the original union, and its length is
+no greater than the liminf of the perturbed lengths (apply the definition
+of length to each finite partition). Therefore
+$D_0\leq\liminf D_\varepsilon$, proving convergence.
+\end{proof}
+
+For a fixed finite graph with nonnegative edge weights, shortest-path
+distance is continuous in the weights: it is the minimum of the lengths
+of finitely many simple paths. Since the fixed-topology graphs
+$G_\varepsilon$ are exact by Theorem~\ref{thm:graph}, and all their edge
+lengths converge, Lemma~\ref{lem:continuity} gives
+\[
+ \dist_{G_0}(S,T)=\lim_{\varepsilon\to0}\dist_{G_\varepsilon}(S',T')
+ =\lim_{\varepsilon\to0}D_\varepsilon=D_0.
+\]
+An optimal path of length at most $U$ cannot reach a box road, so this
+is the original, unaugmented answer. All classification changes at
+terminal incidences are absorbed by the symbolic topology; no assumption
+that $C$ stays fixed under perturbation is made.
+
+\begin{theorem}[Proposed general bound]\label{thm:general}
+Given $N$ infinite Euclidean lines and two points on their union, an exact
+shortest-path length, and a shortest path when finite, can be computed
+in $O(N\log N)$ time and $O(N)$ space in the exact-real model specified
+above. The construction includes parallel lines, arbitrary concurrency,
+multiple terminal incidences, and coincident lines.
+\end{theorem}
+\begin{proof}
+Handle the elementary cases and duplicates, construct the symbolic
+generic hull graph, evaluate its bounded limiting vertices, and run
+Dijkstra with original weights. Correctness and the bounds follow from
+the preceding arguments.
+\end{proof}
+
+\section{Checks, limitations, and reproducibility}
+The proof was reviewed in three fresh AI tasks: generic geometry, the
+circle and secant argument, and the general-case construction and complexity.
+No fatal mathematical error was identified within their stated scopes.
+The reviews prompted the explicit endpoint signs, finite-limit logic,
+symbolic classification, duplicate preprocessing, and deterministic
+predicate contract included here. They are not human referee reports,
+cross-model validation, or formal certificates.
+
+The accompanying verification record gives the code, cases, results, and
+limitations in detail. The new checks include:
+\begin{itemize}
+\item \texttt{verification\_independent\_exact.py}: 700 of 700 exact
+sparse/full distance comparisons passed, with no exclusions. Seven families
+include near-parallel, near-concurrent, near-coplanar, exterior-crowding,
+and endpoint-clustering inputs. Full-graph distances passed feasible-path
+and vertex-potential certificate checks. There were 305 separator turns,
+and 34 cases combined such a turn with intermediate exterior-road travel.
+\item \texttt{verification\_symbolic\_limits.py}:\\
+38 exact comparisons
+passed, comprising 36 symbolic-limit graphs and two elementary cases.
+These exercised 39 classification changes and 158 zero-length edges.
+The checked univariate perturbations use polynomial signs, not a numerical
+epsilon; this is not an implementation of the ordered-infinitesimal
+constant-time predicate scheme.
+\item An independent secant checker passed 1,400 direct rational shortcut
+configurations and examined 33 prefix turns. A separate floating geometry
+search examined 6,000 arrangements with no reported violation.
+\item A separate float64/Qhull sparse prototype agreed within its numerical
+tolerance on 442 corpus cases and rejected 258 ill-conditioned cases.
+A near-parallel false-disconnection bug was found and fixed. This prototype
+is explicitly uncertified and does not implement the exact deterministic
+construction or general degeneracy handling.
+\end{itemize}
+Rational unit normals make the exact experimental distances rational;
+they do not exercise arbitrary sums of radicals. Finite tests do not
+establish the theorem.
+
+The exterior-cell restriction and no-return principle already occur in
+Bose et al.~\cite{bose}; related exact simplifications and the historical
+quadratic general bound appear in Kavitha and Varadarajan~\cite{kv}.
+The proposed contribution is exact preservation by the selected hull
+edges. The bounded literature audit did not identify an equivalent theorem,
+but novelty and current problem status remain unverified, particularly
+pending full-text review of the directly relevant 2020 UBC thesis.
+
+% The predicate contract is part of the proof, not an experimental claim.
+\appendix
+\input{paper/verification_predicate_contract.tex}
+
+\begin{thebibliography}{9}
+\bibitem{bose} P. Bose, W. Evans, D. Kirkpatrick, M. McAllister, and J. Snoeyink,
+\emph{Approximating shortest paths in arrangements of lines},
+Proceedings of the 8th Canadian Conference on Computational Geometry,
+1996, pp.\ 143--148.
+\url{https://www.cccg.ca/proceedings/1996/cccg1996_0025.pdf}.
+\bibitem{kv} T. Kavitha and K. R. Varadarajan,
+\emph{On Shortest Paths in Line Arrangements},
+Proceedings of the 15th Canadian Conference on Computational Geometry,
+2003, pp.\ 170--173.
+\url{https://www.cccg.ca/proceedings/2003/17.pdf}.
+\bibitem{ph} F. P. Preparata and S. J. Hong,
+\emph{Convex Hulls of Finite Sets of Points in Two and Three Dimensions},
+Communications of the ACM 20(2), 87--93, 1977.
+\url{https://doi.org/10.1145/359423.359430}.
+\bibitem{sos} H. Edelsbrunner and E. P. Muecke,
+\emph{Simulation of Simplicity: A Technique to Cope with Degenerate Cases
+in Geometric Algorithms}, ACM Transactions on Graphics 9(1), 66--104, 1990.
+\url{https://doi.org/10.1145/77635.77639}.
+\end{thebibliography}
+\end{document}

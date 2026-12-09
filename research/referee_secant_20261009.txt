@@ -1,0 +1,484 @@
+INDEPENDENT REFEREE REPORT: CIRCLE, LOCALIZATION, FIRST SECANT, AND HULL EDGE
+9 October 2026
+
+Candidate reviewed:
+  research/line_arrangement_hull_proof.tex
+
+Scope and independence
+----------------------
+I read the candidate manuscript, independently rederived Sections 3--5,
+and wrote a fresh exact-rational checker. I did not read the accompanying
+research scripts, previous research files, or other reviews. This report
+does not certify the record-dichotomy argument, the implementation bound,
+or the symbolic perturbation argument. For Sections 3--5 I explicitly
+checked the consequences used from no return and the prefix-record
+hypothesis, rather than merely assuming the subsequent angle and side
+claims. I searched for counterexamples, including unused contacts and
+sources exactly on the constructed circle.
+
+Verdict
+-------
+I found no counterexample or invalid implication in Sections 3--5 under
+the stated generic assumptions and the stated no-return/prefix-record
+premises. In particular, the two first-secant shortcuts have the correct
+orientations, and the exterior-separator argument does exclude the
+otherwise dangerous alternative of a separator wholly beyond the far
+side of the disk. The unused minimizing witness is genuinely covered by
+cutting at its actual contact; it does not require opening or perturbing
+the source. The restriction on the chosen cut point also correctly
+handles a positively used witness whose original source is at tangency.
+
+Several steps would benefit from explicit one-line justifications. I
+list these at the end. They are exposition issues, not counterexamples
+or additional unproved geometric hypotheses in my reading.
+
+1. THE CIRCLE: ALGEBRA AND ITS GEOMETRIC PREMISES
+------------------------------------------------
+Let b,a be the incoming/outgoing strict separators, with their normals
+ordered beta<alpha and alpha-beta=2 delta<pi. Reflection is allowed to
+obtain that order. Write n0 for their midpoint normal. Then
+
+  B = n_b+n_a = 2 cos(delta) n0,
+  C0 = 1+n_b.n_a = 2 cos(delta)^2 > 0.
+
+For an interior unit normal n_i making angle phi with n0,
+
+  Q_i = C0-n_i.B
+      = 2 cos(delta) [cos(delta)-cos(phi)] < 0,
+
+because |phi|<delta<pi/2. The strict inequality is not true for an
+arbitrary normal; its premise is exactly the strict interior direction
+given by prefix record and nonparallelism.
+
+Here is why each earlier contact has the required orientation and
+offset. For a contact X strictly before Z, no return on the strict
+separators gives
+
+  n_b.X <= h_b,       n_a.X < h_a.
+
+The weak inequality on b is necessary, since X may lie on the incoming
+used segment. The strict inequality on a is valid: a has not yet been
+contacted. An interior normal is a positive combination of n_b,n_a,
+with both coefficients positive. Therefore n_i.Z>n_i.X=h_i, even when
+the earlier road i is unused or is a nonseparator. Thus tau_i<0.
+
+Set tau=min_i tau_i, O=Z+tau B, R=-tau C0. Direct calculation gives
+
+  H(n) = n.O+R = n.Z-tau [C0-n.B],
+  H(n_b)=h_b,   H(n_a)=h_a,
+  h_i-H(n_i)=(tau-tau_i) Q_i >= 0.
+
+The minimum, not the maximum, is the correct choice: both factors on
+the last right-hand side are nonpositive. Equality holds for a minimizing
+q, making q,b,a supporting tangents on the displayed positive-normal
+sides. Every prior road has signed distance at least R from O and so its
+whole line avoids the open disk; avoiding only its used segment would
+not suffice for the later argument.
+
+Four signed lifts on the supporting plane z=n.O+R would violate the
+genericity assumption. Thus all past roads other than q,b,a have distance
+strictly greater than R. This strictness is precisely what localization
+needs, not an assertion that the constructed disk avoids all input roads.
+An uncontacted nonseparator may cut it without contradicting anything
+proved in these sections.
+
+2. PREFIX LOCALIZATION: BOTH ROUTES AND THE SIGN OF s
+----------------------------------------------------
+After translating/scaling and rotating q's displayed normal to (1,0),
+q is x=1, and beta<0<alpha with alpha-beta<pi. For U=(1,s), the two
+no-return signs are equivalent to
+
+  tan(beta/2) <= s < tan(alpha/2).
+
+Indeed, cos(beta)+s sin(beta)<=1 reverses direction on division by
+sin(beta)<0. The a inequality divides by sin(alpha)>0. These signs are
+occasionally easy to reverse; the manuscript has them right.
+
+Let t be the coordinate along the tangent b in direction J n_b. Then
+
+  q intersect b = (1,tan(beta/2)),
+  t(q intersect b) = -tan(beta/2),
+  t(Z) = tan(delta),
+  0 < -tan(beta/2) < tan(delta).
+
+Similarly, the coordinate along a in direction J n_a equals
+-tan(alpha/2) at q intersect a and -tan(delta) at Z. These orderings
+give the actual, unsigned Euclidean lengths
+
+  L(q,b) = [s-tan(beta/2)]
+           +[tan(delta)+tan(beta/2)] = tan(delta)+s,
+  L(q,a) = [tan(alpha/2)-s]
+           +[tan(delta)-tan(alpha/2)] = tan(delta)-s.
+
+Thus these are lengths of feasible routes, not merely signed sums.
+Also F(Z)=tan(delta) and F(U)=|s|. Their minimum is exactly the lower
+bound F(Z)-F(U).
+
+For a line at distance d>=1 from the origin, F in arclength coordinate
+t is sqrt(t^2+d^2-1). This is 1-Lipschitz; when d>1 its derivative has
+absolute value strictly below 1 on every finite interval, so every
+positive segment makes the summed bound strict. On a tangent d=1 it is
+|t|, including across tangency, so it remains 1-Lipschitz there too.
+
+Consequently an optimal U--Z prefix cannot have a positive piece on a
+past road other than q,b,a. Road a has no contact before Z. No return
+then leaves q followed by b, or only b. This is a statement about
+positive supports: unused crossings of other roads along those pieces
+are allowed and have not silently been discarded.
+
+If q was unused, no return prevents a new positive q piece after U.
+The remaining b-only prefix forces U=q intersect b, and therefore
+s=tan(beta/2)<0. In particular, an unused witness cannot happen to be
+contacted at q's circle-tangency point. That possibility is eliminated
+by localization, rather than assumed away.
+
+If q was used, comparing the two available routes implies s<=0. The
+specified choice of U away from its tangency point gives s!=0 and hence
+s<0. Such a choice always exists inside a positive used segment. No
+claim that an original terminal is away from tangency is needed.
+
+Cutting at U is legitimate also for an unused q: any feasible replacement
+from U to Z can be prepended by the original S--U prefix. The fact that
+q was not previously used does not make its line unavailable at U.
+Neither a replacement's crossing of other roads nor its departure from
+P invalidates feasibility in the original union.
+
+3. FIRST SECANT: THE PREMISES NEEDED BEFORE EITHER FORMULA
+--------------------------------------------------------
+Take e to be the first contact after Z with any full line meeting the
+open disk, not the first positively used such line. Earlier contact
+with such a line is already excluded by the circle construction. There
+are finitely many roads, so this first contact exists if there is any.
+The generic no-three-concurrent assumption precludes a new secant
+contact exactly at the b--a turn.
+
+Orient e as m.x=k with the past on its negative side. The whole path
+before its first contact is in one open halfplane of e, hence
+
+  m.U<k,  m.Z<k,  m.Y=k,  |k|<1.
+
+Every positive support before Y avoids the open disk. A support on a
+secant would already have contacted a secant when that support began.
+Therefore the Lipschitz argument really does apply to the entire U--Y
+prefix, including when Y is an unused crossing, and gives
+
+  length(U--Y) >= F(Y)-F(U) = F(Y)+s.
+
+The three claimed side signs are also justified:
+
+  * q's normal is strictly inside the b,a interval, so Z_x>1. After
+    U's contact interval with q, no return keeps the path on that side.
+    Thus Y_x>1, even if q was unused.
+  * b is a strict separator, and its used contact ends at Z. Thus
+    n_b.Y>1 for every point strictly after Z.
+  * a is a strict separator whose first contact starts at Z. It may
+    still support the path at Y, so only n_a.Y>=1 is guaranteed.
+
+The manuscript uses exactly the appropriate strict and weak versions.
+In particular, the weak a inequality does not break the argument.
+
+Subtracting the source signs shows that n_b,(1,0),n_a,m all have
+strictly positive scalar product with Y-U. Thus their angles can be
+unwrapped into one open interval of width pi. Since beta<0<alpha are
+already in the shorter b--a interval, this yields the stronger useful
+bound
+
+  alpha-pi < theta < beta+pi.
+
+If m lay between n_b,n_a, expressing the unit m as
+lambda n_b+mu n_a, lambda,mu>=0, gives lambda+mu>=1 by the triangle
+inequality. The side signs would force k=m.Y>=1, contrary to |k|<1.
+Thus either theta<beta or theta>alpha. There is no missing third case
+involving the opposite orientation of e: m's orientation is fixed by
+its first-contact side, and it too belongs to the common open semicircle.
+
+The displayed angular bound implies both -pi<theta<pi and, in Case 2,
+0<theta-beta<pi. The latter fact is the reason sin(theta-beta)>0.
+Merely knowing theta>alpha would not, by itself, establish that sine
+sign. The manuscript has the necessary semicircle premise, but would
+be clearer if it wrote this particular consequence explicitly.
+
+4. CASE 1, theta<beta: INDEPENDENT DIRECTION CHECK
+------------------------------------------------
+Put X=q intersect e=(1,y0). Since sin(theta)<0,
+
+  y0=(k-cos(theta))/sin(theta),
+  m.U<k  implies  y0<s<0.
+
+Thus the q piece travels downwards and has length s-y0. Let v=Jm.
+Its x component -sin(theta) is positive. Since Y_x>1=X_x, Y is beyond
+X in direction v, rather than on the other branch of the secant.
+The coordinate of X along v is
+
+  v.X=(k cos(theta)-1)/sin(theta)>0,
+
+because k cos(theta)<1 and the denominator is negative. Since X_x=1
+and y0<0, X lies strictly outside the circle, and F(X)=-y0>0. Along
+the X--Y segment, the positive coordinate t=v.x increases from a value
+greater than sqrt(1-k^2). In particular, this segment never enters the
+disk, and the formula
+
+  F=sqrt(t^2+k^2-1),    dF/dt=t/F>1
+
+is valid throughout it. Consequently
+
+  F(Y)>F(X)+|Y-X|,
+  length(U--X--Y)=s+F(X)+|Y-X|<s+F(Y).
+
+Both the travel direction and the branch of the square root are
+correct. The shortcut is genuinely shorter than the preceding lower
+bound, regardless of whether e is used after Y or only crossed there.
+
+5. CASE 2, theta>alpha: INDEPENDENT DIRECTION CHECK
+--------------------------------------------------
+Let Delta=theta-beta. The common-semicircle argument gives
+0<Delta<pi. On b write x=n_b+t Jn_b. The turn is at
+t_Z=tan(delta)>0. Since m.Z<k, its intersection X with e satisfies
+
+  t_X=(k-cos(Delta))/sin(Delta)>t_Z.
+
+Thus X is strictly beyond Z in direction Jn_b; the tangent path from
+q intersect b to X stays entirely on the positive-t branch of b. Its
+length, together with the initial q piece, is exactly F(X)+s.
+
+For travel along e take v=-Jm. Then n_b.v=sin(Delta)>0. Since
+n_b.Y>1=n_b.X, Y is beyond X in that direction. Its initial secant
+coordinate is
+
+  v.X=(1-k cos(Delta))/sin(Delta)>0.
+
+This is a different coordinate from the tangent coordinate t_X above;
+both are positive. X is strictly outside the unit disk because it is
+beyond Z on b. Hence F again increases strictly faster than arclength
+along the whole exterior ray X--Y. Therefore
+
+  length(U--q intersect b--X--Y)
+    =s+F(X)+|Y-X| < s+F(Y).
+
+There is no sign reversal in the manuscript's use of -Jm here. The
+strict inequality n_b.Y>1 is essential to getting a positive final
+secant segment; it is supplied by no return on b.
+
+Neither case assumed e to be a separator, a positive support, the next
+support, or a boundary road. That is why the argument covers a first
+unused secant and arbitrarily many earlier changes of boundary support.
+I found no hidden restriction involving P in these constructions.
+
+6. THE SUPPORTING PLANE AND THE EXTERIOR-LINE ALTERNATIVE
+-------------------------------------------------------
+For an earlier-contacted separator, its displayed orientation inside
+the prefix interval agrees with its original S-to-T orientation: every
+vector in the positive cone of n_b,n_a has positive scalar product with
+T-S, while the opposite oriented separator normal does not. Thus the
+past inequality is indeed an inequality for the lifts defining K.
+
+An uncontacted separator satisfies n_i.Z<h_i. If its normal is strictly
+inside the interval, then
+
+  n_i.Z-H(n_i)=tau Q_i>0,
+
+so the claimed lower support inequality follows immediately. Equality
+of directions with b or a is excluded by nonparallelism.
+
+For an outside normal, put b and a at midpoint-relative angles -delta
+and +delta, and let phi be the corresponding angle of n_i. All three
+separator normals have positive scalar product with T-S. Unwrapping
+them into that open semicircle gives
+
+  delta<|phi|<pi-delta.
+
+This is a stronger assertion than merely being outside the b--a
+interval, and it is the crucial premise for the exterior-line issue.
+Since Z-O=R n0/cos(delta), it gives
+
+  n_i.(Z-O)=R cos(phi)/cos(delta)>-R.
+
+Thus an uncontacted separator cannot lie wholly on or beyond the
+opposite supporting tangent of the disk while having h_i>n_i.Z.
+If it violated the lower-plane condition, the complete offset chain
+would be
+
+  n_i.O-R < n_i.Z < h_i < n_i.O+R.
+
+Its full line would therefore meet the OPEN disk. Because it strictly
+separates the terminals, the path must contact it later, contradicting
+the first-secant lemma. This deals with the dangerous exterior-line
+case; merely saying "below H implies secant" without the lower offset
+bound would have been false, but that is not what the manuscript does.
+
+No corresponding support inequality for all E roads is claimed or
+needed. Their normals need not share this S-to-T semicircle. Later E
+secants are excluded directly by the first-contact argument, while
+uncontacted E secants and other exterior E lines do not enter K.
+
+Finally, z=H(n) supports the separator lifts from below and contains
+p_b,p_a. Each distinct unit-circle projection is an extreme point of
+the projected convex hull, so its lift is a vertex. Under the stated
+genericity at most three separator lifts can lie in the supporting
+plane. If there are three, their projections are noncollinear, so the
+face is a triangle; every pair is an edge. If there are two, the exposed
+face is their edge. The separately retained cases |C|<=3 cover the
+small-dimensional exceptions. I found no invalid jump from "same
+supporting face" to "hull edge" under these particular assumptions.
+
+7. TWO SMALL EXPLICIT STRESS EXAMPLES
+-------------------------------------
+These are examples supporting the treatment of delicate cases, not
+counterexamples. All displayed normals are unit vectors.
+
+(A) Original source exactly at tangency.
+
+  q: x=1
+  b: (3/5)x-(4/5)y=1
+  a: (3/5)x+(4/5)y=1
+  c: (4/5)x-(3/5)y=5
+  S=(1,0),   T=(7,1).
+
+The path q,b,a,c passes through
+
+  (1,-1/2), (5/3,0), (23/5,-11/5)
+
+and has length 1/2+5/6+11/3+4=9. Exact full-arrangement Dijkstra
+also gives distance 9. Thus this is a shortest path with a genuine
+b--a separator turn and an original source on the tangency of q to
+the constructed unit circle. The alternative q,a,c path ties it.
+The generic signed-lift condition holds for all sign choices.
+
+Choosing U=(1,-1/4), which is interior to the used q segment, gives
+s=-1/4 and the stated localization length 4/3-1/4=13/12. If one had
+incorrectly insisted on choosing U=S, the claimed strict s<0 would
+fail. The manuscript explicitly makes the appropriate interior,
+non-tangency choice, so this example does not invalidate it.
+
+(B) Unused minimizing witness with a particularly small arrangement.
+
+Add, as the source road, the line
+
+  f: (12/13)x-(5/13)y=21/20
+
+to the four lines q,b,a,c above, and take
+
+  S=(4013/4290,-1387/2860),   T=(7,1).
+
+Here S is 1/10 unit along Jn_f from f intersect b. The exact shortest
+path uses positive supports f,b,a,c and has vertices
+
+  f intersect b = (148/165,-127/220),
+  q intersect b = (1,-1/2)                 [unused q crossing],
+  b intersect a = (5/3,0),
+  a intersect c = (23/5,-11/5),
+  T = (7,1).
+
+Its length is
+
+  1/10 + 127/132 + 11/3 + 4 = 5761/660,
+
+which equals the full-arrangement exact Dijkstra distance. All
+intersections and terminals are distinct, no two roads are parallel,
+and all four-lift signed coplanarity tests pass. The prior-contact
+set for the b--a turn is {f,q,b}. Both f and q are interior directions;
+q is not positively used. The minimizing circle has O=0,R=1, since
+
+  tau_q=-25/18 < tau_f=-635/504.
+
+The actual contact U=(1,-1/2) lies on b and has s=-1/2, exactly as
+localization predicts. Its source is not at q's tangency and needs no
+perturbation. This explicitly exercises the unused-contact mechanism,
+rather than testing only circles selected from used supporting roads.
+
+8. INDEPENDENT COMPUTATIONAL CHECKS AND THEIR LIMITS
+----------------------------------------------------
+The independently written checker is
+  research/referee_secant_check.py
+and its machine-readable results are
+  research/referee_secant_independent_results.json
+These are intermediate verification files, separate from this report.
+The checker uses only Python standard-library modules and imports no
+research code. Rational Pythagorean unit normals make all road
+intersection coordinates and road-segment lengths exact Fractions.
+
+Full-arrangement tests:
+
+  * 1,400 random attempts, using 5--9 roads and seed 9102026, plus the
+    separately constructed tangent-source example (A).
+  * 1,400 arrangements in total passed the graph/terminal prerequisites;
+    one random attempt was rejected for an accidental incidence
+    degeneracy.
+  * 33 prefix-record C--C turns occurred in 32 arrangements. For each
+    of those 32 arrangements, every quadruple of signed lifts was
+    explicitly checked for noncoplanarity, with all sign choices.
+  * 32 selected witnesses were positively used; one was unused.
+  * 116 past-contact disk checks, 85 future-contact disk checks, and
+    100 separator lower-plane checks all passed exactly.
+  * All tested localization routes used only the predicted q,b
+    supports and had exactly the claimed length and s<0.
+
+The path graph included every pairwise intersection, including
+intersections at which the selected shortest path stayed on its current
+road. Prefix sets and future-contact sets were built from those full
+contact events, not just from positive support changes. This is material:
+a checker that ignored unused contacts would not test the stated lemma.
+
+The direct first-secant tests were separate because a valid shortest
+path should never realize their premises:
+
+  * 700 independently generated rational configurations for Case 1.
+  * 700 independently generated rational configurations for Case 2.
+  * 400 of these used
+      k=1-(1-max(m.Z,m.U))*10^(-80),
+    so the secants were extremely close to the supporting tangent.
+  * Each test checked the source/turn side conditions, the relevant
+    angular interval via rational parameters, all Y side signs, the
+    actual travel directions from X, the positive exterior branch,
+    the complete route length, and the strict comparison
+      |Y|^2-1 > (F(X)+|Y-X|)^2.
+    All passed as exact rational inequalities.
+
+Example (B) was an additional standalone exact graph calculation after
+the batch above, so it is not included in the batch counts.
+
+These tests distinguish two different questions. The direct tests
+validate the algebra and direction consequences for configurations
+satisfying the stipulated premises. They do not prove that those
+premises follow from an arbitrary shortest path. Sections 1--6 of this
+report independently checked those geometric implications. Conversely,
+the full-arrangement batch probes actual shortest paths and unused
+contacts, but its finite scope cannot establish the theorem or exclude
+larger counterexamples. No empirical result is being used as a substitute
+for the geometric reasoning.
+
+9. SUGGESTED CLARIFICATIONS, NOT IDENTIFIED FATAL GAPS
+-----------------------------------------------------
+1. After the common-open-semicircle sentence in the first-secant proof,
+   explicitly write alpha-pi<theta<beta+pi. This immediately establishes
+   the sine signs used in both cases, especially sin(theta-beta)>0 in
+   Case 2.
+
+2. When stating Y_x>1, mention that the interior position of q's normal
+   gives Z_x>1, and no return keeps the future on that side. This makes
+   the justification visibly independent of q being positively used.
+
+3. In the prefix route calculation, give the tangent coordinates
+   -tan(beta/2) and tan(delta) on b. Besides verifying the unsigned
+   lengths, these coordinates explain why continuing beyond Z in
+   Case 2 increases F at exactly unit speed.
+
+4. Before differentiating F along the secant, explicitly note that X
+   is strictly exterior and its positive secant coordinate increases.
+   This confirms that the shortcut lies on the same exterior branch
+   throughout, so no undefined interval of F is crossed.
+
+5. Consider one sentence explaining why an earlier separator's
+   orientation chosen inside the interval is its S-to-T orientation.
+   The positive scalar product with T-S supplies this immediately.
+
+6. Keep the lower bound n_i.(Z-O)>-R in the hull proof. It is essential
+   to excluding a line wholly beyond the far supporting tangent; it
+   should not be shortened to an unsupported assertion that every
+   line below H is a secant.
+
+Overall assessment: Sections 3--5 withstand this independent skeptical
+check. Their correctness remains conditional on the earlier record
+lemma/no-return premises and the generic assumptions; this report is
+not an endorsement of the separate general-position removal or the
+entire proposed O(N log N) theorem.

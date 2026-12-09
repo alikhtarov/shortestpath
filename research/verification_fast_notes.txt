@@ -1,0 +1,209 @@
+NUMERICAL SPARSE GRAPH IMPLEMENTATION NOTES
+9 October 2026
+
+Scope and independence
+----------------------
+verification_sparse_fast.py was designed from line_arrangement_hull_proof.tex.
+No previous research code or reviews were read/imported.  The implementation
+does not import an exact reference checker.  No manuscript files were edited.
+
+This implements the proposed generic sparse graph with float64 coordinates.
+It is not a certified exact-real implementation, does not implement symbolic
+perturbation, and does not establish the manuscript's theorem.  The two hull
+calls use scipy.spatial.ConvexHull (Qhull), without QJ/joggling.  No claim is
+made that these calls supply a deterministic O(N log N) exact-real algorithm.
+
+Interface
+---------
+    from verification_sparse_fast import solve, NumericalDegeneracyError
+    result = solve(lines, S, T)
+
+lines is a sequence of (a,b,c) triples for a*x+b*y=c.  S and T have two
+coordinates.  Integers, floats, and objects convertible to float are accepted.
+Fraction strings such as "3/7" must first be converted, e.g. float(Fraction(s)).
+No arbitrary-precision input is preserved after conversion to float64.
+
+The optional keyword tolerance defaults to 2e-12.  Geometric rejection tests
+use this tolerance after translating/rotating/scaling S=(0,0), T=(1,0), with
+magnitude-dependent margins.  Accepted terminal-road offsets are snapped by
+at most the incidence tolerance; terminal_offset_adjustment reports the
+largest adjustment in original coordinate units.
+
+The result dictionary contains:
+  distance: finite float shortest distance in the constructed graph;
+  path: list of (x,y) points in original coordinates, including collinear
+        subdivision points traversed in the graph;
+  path_roads: input road index for each consecutive pair in path;
+  status: "ok" or "direct";
+  graph_size: {vertices, edges, incidences}; edges are undirected;
+  counters: explicit construction-event counts, described below;
+  certified: always False;
+  arithmetic, genericity, qhull_internal_operations: explicit limitations;
+  feasible_route_length, box_half_side, tolerance, terminal_offset_adjustment
+        for nontrivial successful cases.
+
+NumericalDegeneracyError (a ValueError subclass) reports a detected numerical
+or genericity problem.  Its .counters attribute preserves counts at rejection.
+Other ValueError exceptions indicate malformed inputs or missing terminal
+incidence.  The routine does not silently fall back to pairwise enumeration.
+
+Examples / CLI
+--------------
+    python research/verification_sparse_fast.py --size 24 --seed 1
+    python research/verification_sparse_fast.py --scaling
+    python research/verification_sparse_fast.py --input instance.json
+
+The JSON input has keys lines, S, T.  --scaling generates nested random samples
+at sizes 16, 64, 256, 1024, 4096 and prints graph/counter data.
+
+Construction and actual sparseness
+----------------------------------
+1. Normalize equations and coordinates, classify terminal incidences, and sort
+   unoriented normal angles.  Adjacent angle tests detect all input parallel
+   or near-parallel directions in O(N log N), without a road-pair loop.
+2. The unique terminal roads intersect, supplying a two-road feasible route
+   of length U.  A square centered at S with half-side 3U bounds the problem.
+3. Orient nonseparating halfplanes to contain S,T.  The midpoint M of ST is
+   strictly interior.  Map each m*x <= k to the polar point m/(k-m*M).  A 2D
+   hull gives the active boundary roads and their cyclic order; intersections
+   of consecutive active roads give the polygon P.
+4. Normalize and orient separator lifts (nx,ny,h), and take their 3D hull.
+   Only edges of its simplicial boundary are candidates.  For |C|<=3 the
+   constant number of pairs prescribed by the manuscript are retained.
+5. Preprocess outward polygon edge-normal angles in linear time.  Each line
+   uses two binary support searches and two binary monotone-chain searches,
+   finding its two boundary ports in O(log |P|) vertex projections.  No scan
+   through P is performed per road.
+6. Intersect only hull-edge candidates.  Test containment using the already
+   stored tangent-parameter interval on one incident separator, plus an O(1)
+   consistency check on the second road for retained candidates.
+7. Store only S,T, polygon corners, two ports per separator, and retained
+   hull intersections.  Sort incidences per active road, join consecutive
+   vertices, and run heap-based Dijkstra.  Unretained crossings do not join
+   the abstract graph.
+
+If p=|P|, c=|C|, H is the number of hull-edge candidates, and R the number
+retained inside P, the nontrivial graph has exactly
+  V = 2 + p + 2c + R,
+  I = 2 + 2p + 4c + 2R = 2V-2,
+  E = I - (p+c).
+Each graph vertex has at most two road incidences.  H <= 3c-6 for c>=4.
+The explicit line-intersection count is exactly 1+p+2c+H.  Thus no stage of
+this implementation constructs all input road pairs or all polygon/line
+pairs.  Storage outside Qhull is linear.  This observation is separate from
+any bound or robustness claim about Qhull itself.
+
+Counters
+--------
+Counts are measured events, not a claimed total of exact-real operations.
+Counter keys with no events may be absent; use counters.get(key,0).
+
+input_roads, normalizations, terminal_incidence_tests:
+    input handling and terminal classification work.
+direction_sort_comparisons, hull_edge_sort_comparisons,
+incidence_sort_comparisons:
+    actual Python comparator invocations in the three nonconstant sorts.
+adjacent_direction_checks:
+    cyclic adjacent-pair parallelism checks after direction sorting.
+separator_roads, nonseparator_roads:
+    original input classification; auxiliary roads are not included.
+halfplane_constraints, halfplane_dual_hull_input_points:
+    nonseparators plus the four auxiliary box roads.
+halfplane_dual_hull_calls, separator_hull_calls:
+    number of calls, not Qhull's internal operation counts.
+separator_hull_input_points, separator_hull_facets:
+    separator hull input and triangular boundary size.
+hull_adjacent_facet_checks:
+    local tests for coplanar adjacent facets.
+polygon_vertices, polygon_preprocess_items:
+    size of P and linear preprocessing work.
+clip_queries, clip_support_queries:
+    separator clips and binary support queries (two per clip).
+clip_support_comparisons, clip_chain_comparisons, clip_vertex_projections:
+    actual binary-search comparisons and vertex dot products.
+line_intersection_calls:
+    feasible route + polygon corners + ports + hull-edge candidates.
+hull_pair_candidates, hull_interval_tests:
+    candidate hull edges and O(1) interval-membership tests.
+retained_hull_intersections, discarded_hull_intersections, retained_ports:
+    vertex selection counts.
+retained_point_incidences, incidence_sort_items, roads_with_incidences:
+    linear incidence-list sizes.
+graph_vertices, graph_undirected_edges:
+    same sizes as graph_size.
+dijkstra_heap_pushes, dijkstra_heap_pops, dijkstra_stale_pops,
+dijkstra_settled_vertices, dijkstra_edge_relaxations:
+    measured graph-search events.  Search stops when T is settled.
+
+Validation performed by this implementer
+----------------------------------------
+* 500 fresh random examples, sizes 2 through 40, seeds 0 through 499:
+  the sparse distances matched a freshly written test-only dense floating
+  arrangement/Dijkstra construction.  All 500 passed, with no numerical
+  rejection; maximum absolute distance discrepancy was 6.66134e-16.
+  Recovered path length and road membership were also checked.  The dense
+  test construction is not imported by or present in solve().
+* 1,200 independent clipping comparisons (200 each for polygons with
+  3,4,7,32,100,1024 vertices) matched a test-only scan of all polygon edges.
+  Maximum port discrepancy was 7.55034e-16.  Average projection counts per
+  query were 7,8,9.71,14,17.425,24 respectively, consistent with binary search.
+* 100 random rotation/translation/scale/coefficient-rescaling attempts:
+  67 successful comparisons, maximum relative distance discrepancy
+  1.01011e-14.  The other 33 were explicitly rejected by the conservative
+  translation/cancellation guard.  Rejections are not counted as successes.
+* Direct common-road and identical-terminal examples passed.  Parallel
+  bridges, multiple terminal incidences, concurrent separator lifts, and
+  a nearly shared terminal road were explicitly rejected.
+* An independent exact-corpus comparison run by the parent found an unsafe
+  early all-parallel shortcut: float64 conversion had collapsed distinct
+  very close directions, producing a false disconnected result.  That
+  shortcut was removed.  Both truly parallel and collapsed near-parallel
+  inputs now raise NumericalDegeneracyError; no disconnected result is
+  asserted.  Regression cases were run after the correction.  The near-shared
+  direct shortcut was also tightened to avoid connecting close parallel
+  components merely because both terminal residuals are below tolerance.
+
+Default --scaling results after the corrections, seed=1:
+
+ N       C      V       E      I      H      line_ints  clip_proj  sort_cmps
+ 16      10     41      66     80     24     49         77         275
+ 64      41     131     213    260    117    206        375        1500
+ 256     184    459     725    916    546    922        1755       8467
+ 1024    749    1656    2553   3310   2241   3748       7489       42311
+ 4096    2869   6033    9185   12064  8601   14350      30647      198187
+
+The standard random family has few active polygon edges.  A separate family
+with many near-circular nonseparator supports (tiny random offset jitter)
+was therefore used to exercise large polygons:
+
+ N       p      C      V      I      H      clip_proj  projections/C
+ 64      27     30     115    228    84     382        12.733
+ 256     101    126    432    862    372    1983       15.738
+ 1024    399    510    1580   3158   1524   9786       19.188
+ 4096    1587   2046   6009   12016  6132   46270      22.615
+
+Limits and interpretation
+-------------------------
+* This is a conditional generic-input numerical prototype.  It rejects
+  parallelism, coincident roads, multiple terminal incidences, tight redundant
+  halfplanes, detected concurrency, non-simplicial/near-coplanar hull faces,
+  collapsed incidences, clipping ambiguities, and serious conditioning loss.
+  It does not implement the manuscript's general-input symbolic topology.
+* It does not exhaustively test every triple of input roads or every quadruple
+  of signed lifts.  Such a check would defeat the sparse construction.  Some
+  degeneracies that are irrelevant/unencountered by the sparse graph can pass.
+* Qhull predicates, angular searches, incidence sorting, Euclidean lengths,
+  and Dijkstra comparisons all use floating point.  Passing the rejection
+  checks is not an exact certificate.  No Qhull internal operation count or
+  deterministic worst-case construction bound is asserted.
+* Large offsets/translations relative to terminal distance may be rejected
+  conservatively.  Small feature gaps may collapse on conversion to float64,
+  before solve has any opportunity to detect their original structure.
+* Shared-road shortcuts require zero residual in both original floating
+  equations; tolerance-only shared incidence is rejected.  This may decline
+  some valid common-road inputs whose float coefficients introduce roundoff.
+* The axis-aligned auxiliary square can itself create an encountered
+  degeneracy.  Such a case is rejected; the box is not symbolically perturbed.
+* No timings or operation observations above establish the theorem.  The
+  parent's exact comparison corpus is independent and should be reported
+  separately, with rejected inputs distinct from successful comparisons.

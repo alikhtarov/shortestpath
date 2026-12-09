@@ -1,0 +1,110 @@
+{
+  "phase": "Before near-parallel rejection fix",
+  "errors": [
+    {
+      "index": 93,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 100,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 149,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 212,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 233,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 240,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 289,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 331,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 352,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 359,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 443,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 464,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 520,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 541,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 555,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 597,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 611,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 625,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 660,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 674,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    },
+    {
+      "index": 681,
+      "family": "near_parallel",
+      "error": "AssertionError(('nonfinite_answer', 'disconnected'))"
+    }
+  ]
+}

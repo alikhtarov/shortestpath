@@ -1,0 +1,29 @@
+{
+  "seed": 2026100914,
+  "attempts": 700,
+  "comparisons": 700,
+  "excluded": {},
+  "families": {
+    "mixed": 100,
+    "dense_separators": 100,
+    "near_parallel": 100,
+    "near_concurrent": 100,
+    "near_coplanar_lifts": 100,
+    "crowded_exterior": 100,
+    "endpoint_clusters": 100
+  },
+  "max_roads": 17,
+  "max_vertices": 72,
+  "cc_bends": 305,
+  "max_positive_supports": 9,
+  "max_interior_exterior_supports": 6,
+  "seconds": 14.473813533782959,
+  "status": "All independent exact comparisons and Bellman certificates passed",
+  "counterexample": null,
+  "coverage": {
+    "cases_with_cc_bend": 235,
+    "cases_with_internal_exterior_and_cc": 34,
+    "max_c_runs": 2,
+    "max_cc_bends": 4
+  }
+}

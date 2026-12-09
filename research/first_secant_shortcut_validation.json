@@ -1,0 +1,16 @@
+{
+  "seed": 2026100911,
+  "trials": 1500,
+  "prefix_bends": 620,
+  "used_minima": 588,
+  "unused_minima": 32,
+  "strict_separator_checks": 4355,
+  "terminal_checks": 1240,
+  "future_exterior_checks": 1033,
+  "future_circle_checks": 2943,
+  "construction_limit_hits": 2,
+  "trials_run": 1500,
+  "seconds": 31.288992166519165,
+  "status": "All exact prefix-collapse, lower-plane, and future-road disk checks passed",
+  "counterexample": null
+}

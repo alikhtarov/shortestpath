@@ -1,0 +1,58 @@
+{
+  "corpus_size": 700,
+  "accepted": 442,
+  "rejected": 258,
+  "errors": [],
+  "families": {
+    "mixed": {
+      "accepted": 100,
+      "rejected": 0,
+      "errors": 0
+    },
+    "dense_separators": {
+      "accepted": 100,
+      "rejected": 0,
+      "errors": 0
+    },
+    "near_parallel": {
+      "accepted": 32,
+      "rejected": 68,
+      "errors": 0
+    },
+    "near_concurrent": {
+      "accepted": 60,
+      "rejected": 40,
+      "errors": 0
+    },
+    "near_coplanar_lifts": {
+      "accepted": 53,
+      "rejected": 47,
+      "errors": 0
+    },
+    "crowded_exterior": {
+      "accepted": 44,
+      "rejected": 56,
+      "errors": 0
+    },
+    "endpoint_clusters": {
+      "accepted": 53,
+      "rejected": 47,
+      "errors": 0
+    }
+  },
+  "rejection_reasons": {
+    "Separator lifts are coplanar/ill-conditioned for Qhull.": 72,
+    "The generic prototype requires exactly one road at each terminal.": 103,
+    "Parallel/near-parallel input roads require a nongeneric implementation.": 30,
+    "Separator passes through or too near a polygon vertex.": 2,
+    "Qhull lost an expected unit-circle extreme lift or found coplanarity.": 10,
+    "Coincident/redundant-tight halfplanes or a boundary concurrency were reported by Qhull.": 19,
+    "All normalized roads are parallel, possibly after float64 collapse; disconnectedness is not certified.": 21,
+    "Coplanar/near-coplanar adjacent separator hull facets; triangulation is not symbolic perturbation.": 1
+  },
+  "max_abs_error": 0.008562743663787842,
+  "max_rel_error": 6.970679865492193e-10,
+  "max_vertices_per_road": 4.411764705882353,
+  "max_edges_per_road": 7.588235294117647,
+  "path_checks": 442
+}
